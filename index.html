@@ -1970,7 +1970,7 @@
 
 <script>
 /* ============ VERSÃO (visível na aba Mais pra confirmar deploy) ============ */
-const APP_VERSION = '2026-12-07.01';
+const APP_VERSION = '2026-12-08.01';
 
 /* ============ ÍCONES (Lucide, inline) ============ */
 const I = {
@@ -2677,6 +2677,43 @@ function desfazerReancoraMeso(){
   showToast('Mesociclo de volta onde estava', 'ok', 2400);
 }
 // card do aviso: só nos 14 dias seguintes ao recomeço, e some se for desfeito
+// Músculo que ficou pra trás enquanto os outros seguiram (parada geral é assunto do card de pausa).
+function musculosParados(){
+  const geral=diasSemTreino(); if(!geral || geral.dias>=7) return [];
+  const ult={};
+  for(const id of Object.keys(ST.logs)){
+    const ex=exDoLog(id); if(!ex||!ex.mg) continue;
+    for(const x of ST.logs[id]){
+      if(!validDoneCount(x.sets)) continue;
+      for(const [mg,w] of Object.entries(ex.mg)) if(w>=1 && (!ult[mg] || x.date>ult[mg])) ult[mg]=x.date;
+    }
+  }
+  return ['peito_sup','costas','ombro_lat','biceps','triceps']
+    .filter(mg=>ult[mg]).map(mg=>({mg, dias:daysBetween(ult[mg], today())})).filter(x=>x.dias>=9);
+}
+function cardAtrasados(){
+  const l=musculosParados(); if(!l.length) return '';
+  const seq=['A','B','C','D'], i0=seq.indexOf(suggestedNextDay());
+  const dia=seq.map((_,k)=>seq[(i0+k)%4]).find(d=>dayEx(d).some(e=>l.some(x=>((e.mg||{})[x.mg]||0)>=1)));
+  return `<div class="pausa-card">
+    <div class="pc-t">${l.map(x=>`${MG_LABELS[x.mg]}: ${x.dias} dias`).join(' · ')} sem treino</div>
+    <div class="pc-f">${dia?`Faça o <b>${WK[dia].name}</b> no próximo treino e siga A, B, C, D sem pular.`:''}</div>
+  </div>`;
+}
+// Sem peso e medida não dá pra saber se o corpo mudou: pede peso por semana e medida por mês.
+function cardCorpoPendente(){
+  if(!Object.keys(ST.logs).length) return '';
+  const dias=l=>l && l.length ? daysBetween(l.map(x=>x.date).sort().pop(), today()) : null;
+  const p=dias(ST.bw), m=dias(ST.measures);
+  const faltaP=p==null || p>=7, faltaM=m==null || m>=30;
+  if(!faltaP && !faltaM) return '';
+  return `<div class="pausa-card">
+    <div class="pc-t">${faltaP?(p==null?'Registre seu peso':`Peso: último há ${p} dias`):`Medidas: últimas há ${m==null?'—':m} dias`}</div>
+    <div class="pc-f">${faltaP&&faltaM?'Medidas e fotos também estão atrasadas (uma vez por mês).':faltaM?'Meça e fotografe uma vez por mês.':'Uma pesagem por semana, em jejum.'}</div>
+    ${faltaP?`<input inputmode="decimal" placeholder="kg" style="width:90px;margin-top:8px" onchange="setBW(this.value); render()">`:''}
+    ${faltaM?`<button class="pc-b" onclick="setTab('corpo')">Medir agora</button>`:''}
+  </div>`;
+}
 function cardPausaMeso(){
   const r=ST.meta && ST.meta.mesoPausa;
   if(!r || r.desfeito || !r.em) return '';
@@ -2690,10 +2727,24 @@ function cardPausaMeso(){
 function emDeload(){
   const ate = ST.meta && ST.meta.deloadAte;
   if(ate && daysBetween(today(), ate) >= 0) return true;        // deload antecipado por fadiga
-  return mesoSemana()===4;
+  return mesoSemana()===4 && !leveDispensada();
+}
+// Menos de 8 treinos nas 3 semanas antes da 4ª: o descanso já aconteceu (08/12/2026).
+function leveDispensada(){
+  const d=mesoDesde(); if(!d || mesoSemana()!==4) return false;
+  const k=daysBetween(d, today()), ini=Math.floor(k/28)*28;
+  const dias=new Set(), todos=new Set();
+  for(const h of Object.values(ST.logs||{})) for(const x of h){
+    if(!(x.sets||[]).some(y=>y&&y.done)) continue;
+    todos.add(x.date);
+    const n=daysBetween(d, x.date);
+    if(n>=ini && n<ini+21) dias.add(x.date);
+  }
+  return todos.size>=24 && dias.size<8;   // histórico curto segue o calendário
 }
 function faseMeso(){
   if(emDeload()) return {k:'deload', nome:'Semana leve', nota:'Uma série a menos em cada exercício. A carga fica igual: a semana é pra recuperar.'};
+  if(leveDispensada()) return {k:'base', nome:'Progressão', nota:'Semana leve dispensada: foram menos de 8 treinos nas 3 anteriores. Treino normal.'};
   return {k:'base', nome:'Progressão', nota:'Suba a carga ou as repetições. Quando fizer o topo da faixa em todas as séries, aumenta a carga.'};
 }
 // Séries planejadas do exercício AGORA: bloco + fase do mesociclo
@@ -2955,13 +3006,13 @@ const PRINC = [
   ["red","flame","2. RIR 0-2 nas últimas séries","Reps in reserve = quantas reps você consegue além das que fez. Faixa de hipertrofia = <b>RIR 0-2</b> (parou perto da falha). Compostos: RIR 1-2. Isoladores: pode RIR 0. Registre o RIR pra calibrar."],
   ["green","trend","3. Alongado > encurtado","Wolf et al. 2023: exercícios na <b>posição alongada</b> crescem mais que na encurtada. Prefira: crucifixo na máquina, supino inclinado profundo, rosca inclinada, francês acima da cabeça, lateral cabo atrás do corpo."],
   ["green","brain","4. Excêntrica controlada (2-4s)","A descida (excêntrica) é o maior gerador de dano muscular → maior hipertrofia. Conta mentalmente 1-2-3 descendo, sobe firme. Mais importante que subir explosivo."],
-  ["red","brain","5. Mente-músculo (peito)","Pensar em <b>espremer o peito</b> (juntar os cotovelos) quase dobrou o crescimento do peito em estudo (Schoenfeld, cargas moderadas). Pra peito, ombro e bíceps: foco na contração."],
+  ["red","brain","5. Mente-músculo","Pensar no músculo que trabalha aumentou o crescimento do <b>bíceps</b> num estudo com iniciantes (Schoenfeld 2018: 12% contra 7%). Na coxa não fez diferença, e o peito não foi medido. Use nos isoladores, sem baixar a carga por isso."],
   ["blue","hourglass","6. Descanso por tipo","Compostos: <b>2:30-3min</b> (150-180s). Isoladores: <b>~90s</b>. Core: <b>~75s</b>. Pouco descanso corta a próxima série e o volume total cai."],
   ["blue","moon","7. Sono ≥7h = anabolizante grátis","Dormir 5h vs 8h derruba testosterona ~15% e síntese proteica ~20% (Leproult 2011, Dattilo 2011). Não-negociável. Vale mais que qualquer suplemento."],
   ["gold","flame","8. Superávit calórico leve","+200-400 kcal/dia. Balança subindo ~0,2-0,4 kg/semana = ritmo certo. Não dá pra crescer músculo significativo em manutenção (a não ser iniciante)."],
   ["gold","bolt","9. Frequência 2x/semana por grupo","Schoenfeld meta-2016: 2x supera 1x mesmo com volume igual. Seu ABCD já cumpre — não pule treinos."],
   ["gold","trend","10. Volume = driver #1","10-20 séries duras por grupo/semana é a faixa produtiva. Aba <b>Corpo → Volume</b> mostra quanto você tá fazendo de cada grupo. Prioridades (ombro lateral, peito superior) vão pro topo."],
-  ["red","bolt","11. Deload a cada 5-6 semanas","Volume -50% ou carga -20% por uma semana. Fadiga acumulada mata progresso. O app avisa quando chegar a hora."],
+  ["red","bolt","11. Semana leve","A cada 4ª semana: 1 série a menos em cada exercício, mesma carga. Se foram menos de 8 treinos nas 3 semanas anteriores, o app dispensa."],
   ["blue","trend","12. Fotos > balança","Tira foto cada 2 semanas (mesma luz/pose). Balança mente (água, glicogênio). Foto e fita métrica não. Aba Corpo tem upload."],
 ];
 
@@ -3974,6 +4025,18 @@ function setTodayComment(id, text){
   if(c) ex.cmt=c; else delete ex.cmt;
   saveK('logs');
 }
+/* Outra máquina ou academia: a carga não é comparável. A sessão fica no histórico e conta no
+   volume, mas não vira referência de carga nem recorde. */
+function toggleOutra(id, btn){
+  if(!ST.logs[id]) ST.logs[id]=[];
+  const t=diaTreino();
+  let x=ST.logs[id].find(s=>s.date===t);
+  if(!x){ x={date:t, sets:[]}; ST.logs[id].push(x); }
+  if(x.outra) delete x.outra; else x.outra=true;
+  saveK('logs');
+  if(btn) btn.textContent=rotuloOutra(x.outra);
+}
+function rotuloOutra(on){ return on ? '✓ Outra máquina hoje: carga não conta pra progressão' : 'Outra máquina ou academia hoje?'; }
 function setTodayFreeComment(id, text){
   if(!ST.freelog[id]) ST.freelog[id]=[];
   const t=today();
@@ -4070,13 +4133,14 @@ function historicalBestE1RM(id, excludeToday=true){
   const h=ST.logs[id]||[]; const t=today();
   let best=0;
   for(const sess of h){
-    if(excludeToday && sess.date===t) continue;
+    if(sess.outra || (excludeToday && sess.date===t)) continue;
     const b=bestE1RM(sess.sets);
     if(b>best) best=b;
   }
   return best;
 }
 function isPRSession(id, sets){
+  if((ST.logs[id]||[]).some(x=>x.outra && x.date===diaTreino())) return false;
   const cur=bestE1RM(sets);
   if(cur<=0) return false;
   const prev=historicalBestE1RM(id, true);
@@ -4241,7 +4305,7 @@ function esforcoTxt(sug, e){
 function nSetsFeitos(s){ return ((s&&s.sets)||[]).filter(x=>x&&x.done&&num(x.reps)>0).length; }
 function sessaoLeve(s, h, id){
   if(!s) return false;
-  if(s.fase==='deload') return true;
+  if(s.fase==='deload' || s.outra) return true;
   const n=nSetsFeitos(s);
   if(s.plan>0) return n < s.plan*0.6;
   // sem carimbo: compara com as séries que o programa (e o bloco atual) pede hoje fora da semana leve
@@ -4794,7 +4858,7 @@ const HOME_SESSIONS = {
 };
 
 /* ============ VOLUME SEMANAL (últimos 7 dias) ============ */
-function weeklyVolume(){
+function weeklyVolume(janela=7){
   const out={};
   for(const mg of Object.keys(MG_LABELS)) out[mg]=0;
   const t=today();
@@ -4803,7 +4867,7 @@ function weeklyVolume(){
     const ex=exDoLog(id); if(!ex||!ex.mg) continue;   // efetivo: ordem e troca já aplicadas
     for(const sess of ST.logs[id]){
       const dd = daysBetween(sess.date, t);
-      if(dd<0 || dd>=7) continue;
+      if(dd<0 || dd>=janela) continue;
       const doneCount = validDoneCount(sess.sets);
       if(!doneCount) continue;
       for(const [mg,w] of Object.entries(ex.mg)){
@@ -4820,7 +4884,7 @@ function weeklyVolume(){
     const ex=tmpl?.ex[exIdx]; if(!ex||!ex.mg) continue;
     for(const sess of (ST.freelog[id]||[])){
       const dd = daysBetween(sess.date, t);
-      if(dd<0 || dd>=7) continue;
+      if(dd<0 || dd>=janela) continue;
       // Set válido na casa: done + reps>0 (kg pode ser 0 pra calistenia)
       const doneCount = (sess.sets||[]).filter(s=>s&&s.done&&num(s.reps)>0).length;
       if(!doneCount) continue;
@@ -5258,6 +5322,8 @@ function renderDays(){
     </div>`;
   }
   h+=cardPausaMeso();
+  h+=cardAtrasados();
+  h+=cardCorpoPendente();
   const bl=BLOCOS[blocoAtual()], blSem=blocoSemana(), blVenc=blocoVencido();
   h+=`<div class="bloco ${blVenc?'venceu':''}">
     <div class="bl-hd">
@@ -5520,6 +5586,7 @@ function renderDay(d){
         <button class="addset" onclick="addSet('${id}')">${I.plus}<span>Série extra${nset>planned?` · ${nset-planned} a mais`:''}</span></button>
         <div class="loghint"><span>RIR = reps em reserva (0-2 = ideal)</span><span class="saved" id="sv_${id}">${I.check2} salvo</span></div>
         <input class="logcmt" type="text" maxlength="200" placeholder="Comentário do dia (outra máquina, variação, dor...)" value="${esc(todCmt)}" data-cid="${id}" oninput="onComment(this)">
+        <button type="button" class="addset" onclick="toggleOutra('${id}', this)">${rotuloOutra(tod&&tod.outra)}</button>
         ${(()=>{ const pc=commentsFor(id,'log'); return pc.length?`<details class="cmthist"><summary>${I.hist} Comentários anteriores (${pc.length})</summary>${pc.map(c=>`<div class="cmth-row"><span class="cmth-d">${esc(c.date.slice(5).replace('-','/'))}</span><span class="cmth-t">${esc(c.cmt)}</span></div>`).join('')}</details>`:''; })()}
       </div>
       <button class="restbig" onclick="openTimer(${restS})">${I.timer}<span>Descanso ${Math.floor(restS/60)}:${String(restS%60).padStart(2,'0')}</span></button>
@@ -6288,6 +6355,7 @@ function setCardio(f,v){
 
 /* ============ CORPO — peso, fotos, medidas, volume, PRs ============ */
 function renderCorpo(){
+  const vol4 = weeklyVolume(28);
   sub.textContent="Onde se mede o progresso real";
   const bws = ST.bw.slice(-30);
   const lastBW = ST.bw.length?ST.bw[ST.bw.length-1]:null;
@@ -6372,10 +6440,10 @@ function renderCorpo(){
     h+=`<div class="vbar2">
       <div class="vn ${isPrio?'prio':''}">${MG_LABELS[mg]}${isPrio?`<span class="tierbadge t${tier}" title="${MG_TIER_LABEL[tier]}">${tier}</span>`:''}</div>
       <div class="track"><div class="fill" style="width:${pct}%;background:linear-gradient(90deg,${c}88,${c})"></div></div>
-      <div class="vv"><b>${v.toFixed(v%1?1:0)}</b>/${tgt}</div>
+      <div class="vv"><b>${v.toFixed(v%1?1:0)}</b>/${tgt}<small style="display:block;opacity:.6">méd ${Math.round((vol4[mg]||0)/4)}</small></div>
     </div>`;
   }
-  h+=`<p class="volnote">Séries duras feitas nos últimos 7 dias. Compostos contam 0.5 pros músculos secundários. <b>★ prioridade</b> · meta acima de 10-12 séries/semana.</p></div>`;
+  h+=`<p class="volnote">Séries duras feitas nos últimos 7 dias; <b>méd</b> = média semanal das últimas 4 semanas. Compostos contam 0.5 pros músculos secundários. <b>★ prioridade</b> · meta acima de 10-12 séries/semana.</p></div>`;
 
   // PRs por exercício
   const allPRs = [];
@@ -8038,6 +8106,14 @@ migrateLogsStableId();   // chaves posicionais viram id estável (uma vez)
    shouldSwapExercise() jamais podia retornar — o estado "trocar" era inalcançável.
    O app dela sempre semeou o equivalente (mesoDesde) no boot; este não. */
 if(!(ST.meta && ST.meta.blocoDesde)){ ST.meta=ST.meta||{}; ST.meta.blocoDesde=today(); saveK('meta'); }
+/* 08/12/2026: inclinado do treino C vai pra máquina (o halter ficou 5 meses sem subir). Uma vez,
+   só em quem já tem histórico dele; desfaz-se no próprio app ("voltar ao exercício"). */
+try{
+  if(!ST.meta.inclC2026 && (ST.logs.c_3||[]).length>=10 && !planPerm().tr.c_3){
+    const a=altsDe(exById('c_3')).find(x=>/inclinado na m[aá]quina \(mais/i.test(x.n));
+    if(a){ ST.meta.inclC2026=today(); planGravarTroca('c_3', {n:a.n, s:a.s, r:a.r, t:a.t, mg:a.mg, cue:a.cue||'', key:a.key}, 'sempre'); }
+  }
+}catch(e){ console.error('troca inclinado C', e); }
 /* Âncora do mesociclo. Semeada numa data que reproduz EXATAMENTE a semana que o relógio
    antigo (derivado do bloco) daria hoje — ninguém muda de fase por causa de um deploy. */
 if(!(ST.meta && ST.meta.mesoDesde)){

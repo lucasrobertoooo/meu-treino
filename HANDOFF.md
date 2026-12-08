@@ -2,7 +2,9 @@
 
 PWA single-file de hipertrofia ABCD Push/Pull. App pessoal pro Lucas usar no iPhone na academia.
 
-**Última atualização:** 2026-12-07.01 (tempo estimado varia com treino, semana e séries extras. `paceFactor` = real ÷ modelo das séries de CADA sessão; nunca dividir pelo modelo do dia de hoje, que se cancela. SHELL v68)
+**Última atualização:** 2026-12-08.01 (estagnação: volume REAL ficava bem abaixo do programa porque B e D eram pulados. Card de músculo parado, média de 4 semanas, cobrança de peso/medida, "outra máquina" fora da progressão, semana leve dispensada com <8 treinos, inclinado do C na máquina. Só no app dele. SHELL v69)
+
+**Antes:** 2026-12-07.01 (tempo estimado varia com treino, semana e séries extras. `paceFactor` = real ÷ modelo das séries de CADA sessão; nunca dividir pelo modelo do dia de hoje, que se cancela. SHELL v68)
 
 **Antes:** 2026-11-24.02 (Meta por série — ver seção. SHELL v67)
 
