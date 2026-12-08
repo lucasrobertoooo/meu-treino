@@ -1970,7 +1970,7 @@
 
 <script>
 /* ============ VERSÃO (visível na aba Mais pra confirmar deploy) ============ */
-const APP_VERSION = '2026-12-08.01';
+const APP_VERSION = '2026-12-08.02';
 
 /* ============ ÍCONES (Lucide, inline) ============ */
 const I = {
@@ -5649,49 +5649,24 @@ function removeSet(id, k){
   upsertToday(id, sets);
   render();
 }
-/* ATUALIZAR AGORA — substitui o "Abrir no navegador", que não funcionava.
-   Motivo: o manifest tem scope "./" e o link apontava pra dentro desse escopo. Em PWA
-   standalone o iOS trata link same-origin/in-scope como navegação INTERNA — o app só
-   recarregava a própria home, nunca abria o Safari. Forçar o Safari daí exigiria um destino
-   fora do escopo, que não existe.
-
-   O que o usuário queria não era o navegador, era a versão nova. Isso dá pra fazer aqui:
-   derruba o service worker (que é quem serve a cópia velha), limpa os caches e recarrega
-   com carimbo de tempo. O SW se registra de novo sozinho no load seguinte.
-
-   Guarda importante: sem rede, limpar cache + recarregar deixaria o app em branco. */
+/* ATUALIZAR AGORA (08/12/2026) · simples de propósito. A página já é "rede primeiro" no sw.js,
+   então basta confirmar que há rede e recarregar. A versão anterior abria confirm(), derrubava o
+   service worker e apagava todos os caches antes de recarregar, e no iPhone não funcionava.
+   O toque responde na hora no próprio botão. */
 async function atualizarAgora(){
-  if(!confirm('Buscar a versão mais nova?\n\nO app recarrega. Seus dados não são tocados — ficam no aparelho.')) return;
-  /* Prova de rede REAL antes de destruir o cache. `navigator.onLine` só diz que existe
-     interface ativa: no wi-fi da academia com portal cativo ou saída morta ele responde
-     `true`, e aí o app apagava tudo e ficava em branco até voltar internet de verdade.
-     Aqui a gente baixa o próprio index com no-store: se não vier, não mexe em nada. */
+  const botoes=[...document.querySelectorAll('[onclick="atualizarAgora()"]')];
+  const diz=t=>botoes.forEach(b=>{ if(b.firstChild) b.firstChild.textContent=t; });
+  diz('Atualizando…');
   let temRede=false;
   try{
     const ctrl = typeof AbortController!=='undefined' ? new AbortController() : null;
-    const t = setTimeout(()=>{ try{ ctrl && ctrl.abort(); }catch(_){ } }, 8000);
-    const r = await fetch('index.html?ping=' + Date.now(), {cache:'no-store', signal: ctrl ? ctrl.signal : undefined});
+    const t = setTimeout(()=>{ try{ ctrl && ctrl.abort(); }catch(_){ } }, 15000);
+    const r = await fetch(location.pathname + '?ping=' + Date.now(), {cache:'no-store', signal: ctrl ? ctrl.signal : undefined});
     clearTimeout(t);
     temRede = !!(r && r.ok);
   }catch(e){ temRede=false; }
-  if(!temRede){
-    alert('Não consegui alcançar o servidor agora.\n\nNão vou limpar nada: sem baixar a versão nova, o app ficaria em branco. Tente de novo com internet estável.');
-    return;
-  }
-  try{
-    if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
-      const rs = await navigator.serviceWorker.getRegistrations();
-      for(const r of rs){ try{ await r.unregister(); }catch(e){} }
-    }
-  }catch(e){}
-  try{
-    if(typeof caches!=='undefined' && caches.keys){
-      const ks = await caches.keys();
-      for(const k of ks){ try{ await caches.delete(k); }catch(e){} }
-    }
-  }catch(e){}
-  const base = location.pathname.replace(/[?#].*$/,'');
-  location.replace(base + '?r=' + Date.now());
+  if(!temRede){ diz('Sem internet. Toque de novo'); return; }
+  location.replace(location.pathname + '?r=' + Date.now());
 }
 /* Estado do "Como fazer": em variável, não em <details>. O app chama render() ao marcar
    série, e um <details> nativo perderia o aberto a cada toque. */
@@ -7004,7 +6979,7 @@ function renderMais(){
 
   <h2 class="sec">Atualizar o app</h2>
   <div class="infocard">
-    <p>O app guarda uma cópia offline de si mesmo, então às vezes continua numa versão antiga. Isto derruba essa cópia e busca a nova.</p>
+    <p>O app guarda uma cópia offline de si mesmo, então às vezes continua numa versão antiga. Isto busca a nova.</p>
     <button class="openweb" onclick="atualizarAgora()">Atualizar agora<small>o app recarrega · seus dados não são tocados</small></button>
   </div>
 
