@@ -2,7 +2,9 @@
 
 PWA single-file de hipertrofia ABCD Push/Pull. App pessoal pro Lucas usar no iPhone na academia.
 
-**Última atualização:** 2026-11-24.02 (Meta por série — ver seção. SHELL v67)
+**Última atualização:** 2026-12-07.01 (tempo estimado varia com treino, semana e séries extras. `paceFactor` = real ÷ modelo das séries de CADA sessão; nunca dividir pelo modelo do dia de hoje, que se cancela. SHELL v68)
+
+**Antes:** 2026-11-24.02 (Meta por série — ver seção. SHELL v67)
 
 **Antes: 2026-09-29.01 (**Auditoria geral** — 5 achados corrigidos, incluindo um de tela branca; modelo de duração unificado. SHELL v63)
 

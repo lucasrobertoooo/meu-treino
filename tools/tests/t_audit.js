@@ -59,10 +59,11 @@ async function cenario(app){
      modelo de peso não conta e o paceFactor desconta */
   const bike=C.dayEx(d).reduce((a,e)=>a+C.cardioMinutes(e),0);
   const real=(modelo*1.3+bike)*60000;
+  const E_sets=C.dayEx(d).reduce((a,e)=>a+(e.t==='cardio'?1:C.exSets(e)),0);   // treino completo
   const s4={}; s4[ns+'_session_v1']=JSON.stringify({active:null, history:[
-    {date:D(10), workoutId:d, activeMs:real, sets:12, endAt:Date.now()-10*86400000},
-    {date:D(7), workoutId:d, activeMs:real, sets:12, endAt:Date.now()-7*86400000},
-    {date:D(3), workoutId:d, activeMs:real, sets:12, endAt:Date.now()-3*86400000}]});
+    {date:D(10), workoutId:d, activeMs:real, sets:E_sets, endAt:Date.now()-10*86400000},
+    {date:D(7), workoutId:d, activeMs:real, sets:E_sets, endAt:Date.now()-7*86400000},
+    {date:D(3), workoutId:d, activeMs:real, sets:E_sets, endAt:Date.now()-3*86400000}]});
   const E=await load(app, s4, {}); await E._tick(150);
   ok(Math.abs(E.paceFactor(d)-1.3)<0.05,'paceFactor aprende o ritmo real (1,3x)', E.paceFactor(d).toFixed(2));
 

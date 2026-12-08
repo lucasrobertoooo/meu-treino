@@ -31,7 +31,7 @@ async function cenario(app){
   ok(B._ls('session').history.length===0 && !B.alreadyCelebratedToday(d0),'"Iniciar" e "Parar" sem set não bloqueia o dia');
   // 3. paceFactor ignora o registro absurdo e usa mediana verdadeira
   const modelo=W0.dayEx(d0).reduce((a,e)=>a+W0.exMinutes(e),0), bike=W0.dayEx(d0).reduce((a,e)=>a+W0.cardioMinutes(e),0);
-  const r=(m,dt)=>({date:D(dt), workoutId:d0, activeMs:(m+bike)*60000, sets:10, endAt:Date.now()-dt*86400000});
+  const r=(m,dt)=>({date:D(dt), workoutId:d0, activeMs:(m+bike)*60000, sets:W0.dayEx(d0).reduce((a,e)=>a+(e.t==='cardio'?1:W0.exSets(e)),0), endAt:Date.now()-dt*86400000});
   const s3={}; s3[K('session')]=JSON.stringify({active:null, history:[r(modelo,9), r(modelo,6), r(modelo,3), {date:D(1), workoutId:d0, activeMs:72*H, sets:5, endAt:Date.now()-86400000}]});
   const C=await load(app,s3,{}); await C._tick(150);
   ok(Math.abs(C.paceFactor(d0)-1)<0.05,'paceFactor ignora sessão de 72 h (era 1,8)', C.paceFactor(d0));

@@ -1970,7 +1970,7 @@
 
 <script>
 /* ============ VERSÃO (visível na aba Mais pra confirmar deploy) ============ */
-const APP_VERSION = '2026-11-24.02';
+const APP_VERSION = '2026-12-07.01';
 
 /* ============ ÍCONES (Lucide, inline) ============ */
 const I = {
@@ -4947,10 +4947,15 @@ function autoDetectDeload(){
    - "por lado"/"por perna" custa o DOBRO de ciclos exec+descanso
    - cardio entra à parte (cardioMinutes), porque é tempo fixo, não série */
 const EXEC_SEC = {comp:45, iso:35, core:40};
-function exMinutes(e){
+// Séries que a tela mostra hoje: as do plano ou, com séries extras, as registradas.
+function seriesHoje(e){
+  const t=todaySession(exLogId(e));
+  return Math.max(exSets(e), (t && t.sets && t.sets.length) || 0);
+}
+function exMinutes(e, n){
   if(!e || e.t==='cardio') return 0;
   const uni = /por lado|por perna|cada lado|\/lado|\/perna/i.test(String(e.r||''));
-  const sets = exSets(e) * (uni ? 2 : 1);
+  const sets = (n ?? seriesHoje(e)) * (uni ? 2 : 1);
   const exec = EXEC_SEC[e.t] ?? 35;
   const rest = REST[e.t] ?? 90;
   const warm = e.t==='comp' ? 2*(25+45) : 0;     // 2 séries de aquecimento
@@ -4971,17 +4976,20 @@ function dayMinutes(d){
 // Fator que aproxima o modelo do tempo que ELE de fato leva neste treino (mediana do histórico).
 // Sem histórico suficiente, fica 1 (modelo puro). Limitado pra um outlier não distorcer tudo.
 function paceFactor(d){
-  /* Só sessões plausíveis (10 min a 3 h, com sets): um registro de 72 h de sessão esquecida
-     levava o fator ao teto 1,8. Mediana verdadeira (com 2 registros a "mediana" era o maior)
-     e 3 sessões no mínimo (15/11/2026). */
-  const h=sessionsForDay(d).filter(r=>r && r.activeMs>=10*60000 && r.activeMs<=3*3600000 && r.sets!==0);
-  if(h.length<3) return 1;
-  const mins=h.slice(0,6).map(r=>r.activeMs/60000).sort((a,b)=>a-b);
-  const meio=mins.length/2;
-  const real=mins.length%2 ? mins[Math.floor(meio)] : (mins[meio-1]+mins[meio])/2;
-  const modelo=dayEx(d).reduce((a,e)=>a+exMinutes(e),0);
-  if(!(modelo>0) || !(real>0)) return 1;
-  return Math.min(1.8, Math.max(0.6, real/modelo));
+  /* Ritmo = tempo real de CADA sessão ÷ tempo do modelo para as séries QUE ELA TEVE (07/12/2026).
+     Antes dividia pelo modelo do treino de hoje, e na estimativa o modelo se cancelava: com 3
+     sessões no histórico o número virava a mediana antiga e não mexia com treino, semana ou série. */
+  const forca=dayEx(d).filter(e=>e && e.t!=='cardio');
+  const nCardio=dayEx(d).length-forca.length;
+  const series=forca.reduce((a,e)=>a+exSets(e),0);
+  const porSerie=series ? forca.reduce((a,e)=>a+exMinutes(e, exSets(e)),0)/series : 0;
+  const h=sessionsForDay(d).filter(r=>r && r.activeMs>=10*60000 && r.activeMs<=3*3600000 && r.sets>nCardio);
+  if(h.length<3 || !(porSerie>0)) return 1;
+  const bike=dayEx(d).reduce((a,e)=>a+cardioMinutes(e),0);
+  const rs=h.slice(0,6).map(r=>Math.max(1, r.activeMs/60000-bike)/((r.sets-nCardio)*porSerie)).sort((a,b)=>a-b);
+  const meio=rs.length/2;
+  const ritmo=rs.length%2 ? rs[Math.floor(meio)] : (rs[meio-1]+rs[meio])/2;
+  return Math.min(1.8, Math.max(0.6, ritmo));
 }
 
 /* Quanto vale manter cada exercício hoje. Ordem de decisão:
