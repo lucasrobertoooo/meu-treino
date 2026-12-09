@@ -4,6 +4,7 @@ PWA single-file de hipertrofia ABCD Push/Pull. App pessoal pro Lucas usar no iPh
 
 **Última atualização:** 2026-12-08.01 (estagnação: volume REAL ficava bem abaixo do programa porque B e D eram pulados. Card de músculo parado, média de 4 semanas, cobrança de peso/medida, "outra máquina" fora da progressão, semana leve dispensada com <8 treinos, inclinado do C na máquina. Só no app dele. SHELL v69)
 
+- 08/12 (.03): semana leve tem botão "Treinar completo" (meta.semLeveAte). Lucas quer seguir em superiores: aviso de virar bloco pode ser escondido (meta.blocoFica).
 - 08/12 (.02): botão Atualizar só testa a rede e recarrega (sem confirm, sem apagar SW/cache); não voltar ao modelo antigo.
 
 **Antes:** 2026-12-07.01 (tempo estimado varia com treino, semana e séries extras. `paceFactor` = real ÷ modelo das séries de CADA sessão; nunca dividir pelo modelo do dia de hoje, que se cancela. SHELL v68)

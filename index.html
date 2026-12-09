@@ -513,6 +513,8 @@
   }
   .bl-btn.ghost{background:none; border:1px solid var(--line-2); color:var(--muted); font-weight:600;}
   .bl-btn:active{opacity:.85;}
+  .bl-mini{display:flex; align-items:center; gap:6px; margin:0 0 12px; font-size:12px; color:var(--muted);}
+  .bl-mini button{margin-left:auto; background:none; border:1px solid var(--line-2); border-radius:8px; color:var(--muted); font-size:11px; padding:4px 9px;}
   .curva{display:flex; align-items:center; gap:9px; margin:-4px 0 10px;}
   .cv-t{font-size:10.5px; color:var(--faint); font-weight:600;}
   .cv-t b{margin-left:5px; font-size:11.5px;}
@@ -1970,7 +1972,7 @@
 
 <script>
 /* ============ VERSÃO (visível na aba Mais pra confirmar deploy) ============ */
-const APP_VERSION = '2026-12-08.02';
+const APP_VERSION = '2026-12-08.03';
 
 /* ============ ÍCONES (Lucide, inline) ============ */
 const I = {
@@ -2724,7 +2726,26 @@ function cardPausaMeso(){
     <button class="pc-b" onclick="desfazerReancoraMeso()">Desfazer</button>
   </div>`;
 }
+/* SEMANA LEVE OPCIONAL (08/12/2026): dá pra treinar completo até o fim dela, e voltar atrás. */
+function leveRecusada(){ const a=ST.meta && ST.meta.semLeveAte; return !!a && daysBetween(today(), a)>=0; }
+function treinarCompleto(){
+  if(!ST.meta || typeof ST.meta!=='object') ST.meta={};
+  const d=mesoDesde(), a=ST.meta.deloadAte;
+  ST.meta.semLeveAte = (a && daysBetween(today(), a)>=0) ? a : dateAdd(today(), d ? 6-(((daysBetween(d, today())%7)+7)%7) : 6);
+  saveK('meta'); render(); showToast('Treino completo liberado', 'ok', 2400);
+}
+function voltarSemanaLeve(){ delete ST.meta.semLeveAte; saveK('meta'); render(); }
+function cardSemanaLeve(){
+  const rec=leveRecusada();
+  if(!rec && !emDeload()) return '';
+  return `<div class="pausa-card">
+    <div class="pc-t">${rec?'Semana leve desligada: treino completo':'Semana leve: uma série a menos'}</div>
+    <div class="pc-f">Mantenha a leve se carga ou repetições caíram, tem dor em articulação ou o sono anda ruim. Sem isso, pode treinar completo.</div>
+    <button class="pc-b" onclick="${rec?'voltarSemanaLeve()':'treinarCompleto()'}">${rec?'Voltar pra semana leve':'Treinar completo'}</button>
+  </div>`;
+}
 function emDeload(){
+  if(leveRecusada()) return false;
   const ate = ST.meta && ST.meta.deloadAte;
   if(ate && daysBetween(today(), ate) >= 0) return true;        // deload antecipado por fadiga
   return mesoSemana()===4 && !leveDispensada();
@@ -2830,6 +2851,7 @@ function motivoSeries(e, planned){
 function anteciparDeload(){
   if(!confirm('Fazer a semana leve agora?\n\nSai uma série de cada exercício por 7 dias. Serve pra descarregar fadiga acumulada — a carga continua a mesma, só não vá perto da falha.')) return;
   if(!ST.meta || typeof ST.meta!=='object') ST.meta={};
+  delete ST.meta.semLeveAte;
   ST.meta.deloadAte = dateAdd(today(), 6);
   /* o ciclo passa a estar na semana 4 a partir de hoje: depois dos 7 dias vem a semana 1.
      Antes, antecipar na semana 3 emendava DUAS semanas leves (a antecipada e a do calendário). */
@@ -2870,11 +2892,15 @@ function acessoriosParados(){
   }
   return out;
 }
+function manterBloco(){
+  if(!ST.meta || typeof ST.meta!=='object') ST.meta={};
+  ST.meta.blocoFica=blocoAtual(); saveK('meta'); render();
+}
 function trocarBloco(){
   const alvo = blocoAtual()==='peito_bracos' ? 'perna' : 'peito_bracos';
   if(!confirm(`Virar pro bloco de ${BLOCOS[alvo].nome}?\n\n${BLOCOS[alvo].resumo}\n\nO histórico não muda — só as séries planejadas e as prioridades.`)) return;
   if(!ST.meta || typeof ST.meta!=='object') ST.meta={};
-  ST.meta.bloco=alvo; ST.meta.blocoDesde=today();
+  ST.meta.bloco=alvo; ST.meta.blocoDesde=today(); delete ST.meta.blocoFica;
   delete ST.meta.foco;   // o bloco novo traz o próprio padrão de foco
   saveK('meta'); recalcPrioridades(); render();
   showToast('Bloco de '+BLOCOS[alvo].nome+' começou', 'ok', 2600);
@@ -5321,10 +5347,14 @@ function renderDays(){
       <button onclick="anteciparDeload()">Semana leve</button>
     </div>`;
   }
+  h+=cardSemanaLeve();
   h+=cardPausaMeso();
   h+=cardAtrasados();
   h+=cardCorpoPendente();
   const bl=BLOCOS[blocoAtual()], blSem=blocoSemana(), blVenc=blocoVencido();
+  if(ST.meta && ST.meta.blocoFica===blocoAtual()){
+    h+=`<div class="bl-mini">Foco: <b>${esc(bl.nome)}</b><button onclick="trocarBloco()">Trocar</button></div>`;
+  } else {
   h+=`<div class="bloco ${blVenc?'venceu':''}">
     <div class="bl-hd">
       <span class="bl-l">Bloco de ênfase</span>
@@ -5341,9 +5371,10 @@ function renderDays(){
           ${par.map(x=>`<div class="bl-rev-i"><b>${esc(x.nome)}</b> <small>${x.dia} · ${x.sess} sessões</small>${x.alts.length?`<span>${x.alts.map(a=>esc(a)).join(' · ')}</span>`:''}</div>`).join('')}
           <div class="bl-rev-f">Abra o exercício e use "Troquei" pra reiniciar a progressão sem perder histórico. Prefira a versão mais alongada (Wolf et al 2023).</div>
         </div>` : '') +
-        `<button class="bl-btn" onclick="trocarBloco()">Bloco cumprido — virar pro de ${esc(blocoAtual()==='peito_bracos'?BLOCOS.perna.nome:BLOCOS.peito_bracos.nome)}</button>`; })()
+        `<button class="bl-btn" onclick="trocarBloco()">Bloco cumprido — virar pro de ${esc(blocoAtual()==='peito_bracos'?BLOCOS.perna.nome:BLOCOS.peito_bracos.nome)}</button><button class="bl-btn ghost" onclick="manterBloco()">Manter este foco e esconder o aviso</button>`; })()
              : `<button class="bl-btn ghost" onclick="trocarBloco()">Virar agora</button>`}
   </div>`;
+  }
   h+=`<div class="stats">
     <div class="stat streak"><div class="l"><span style="display:inline-flex;vertical-align:-3px;margin-right:4px">${I.flame}</span>Semanas seguidas</div><div class="v">${weekN}<small> sem</small></div><div class="s">${weekN>0?'≥3 treinos/sem':'comece esta semana'}</div></div>
     <div class="stat"><div class="l">Esta semana</div><div class="v">${wkN}<small>/4</small></div><div class="s">treinos completados</div></div>
@@ -7362,9 +7393,10 @@ function fundirBackup(o){
     }
     // bloco de ênfase: se o remoto começou o bloco depois, é o mais recente
     if(R.bloco && R.blocoDesde && (!M.blocoDesde || R.blocoDesde>M.blocoDesde)){ M.bloco=R.bloco; M.blocoDesde=R.blocoDesde; rel.campos++; }
+    if(R.blocoFica && !M.blocoFica){ M.blocoFica=R.blocoFica; rel.campos++; }
     // deload: o mais recente manda
     if(R.mesoPausa && !M.mesoPausa){ M.mesoPausa=R.mesoPausa; rel.campos++; }
-    for(const k of ['deloadAte']){ const v=maisNova(M[k],R[k]); if(v && v!==M[k]){ M[k]=v; rel.campos++; } }
+    for(const k of ['deloadAte','semLeveAte']){ const v=maisNova(M[k],R[k]); if(v && v!==M[k]){ M[k]=v; rel.campos++; } }
     for(const k of ['lastDeloadWeek','_uidc']){ const v=Math.max(+M[k]||0, +R[k]||0); if(v && v!==M[k]){ M[k]=v; } }
     // recuperação: união por data
     if(R.rec && typeof R.rec==='object'){ M.rec=M.rec||{}; for(const d of Object.keys(R.rec)) if(M.rec[d]===undefined){ M.rec[d]=R.rec[d]; rel.campos++; } }
