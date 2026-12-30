@@ -2,7 +2,13 @@
 
 PWA single-file de hipertrofia ABCD Push/Pull. App pessoal pro Lucas usar no iPhone na academia.
 
-**Última atualização:** 2026-12-29.02 (**Auditoria profunda: correções nos dois apps.** SHELL v72)
+**Última atualização:** 2026-12-30.01 (**Revisão do treino dele.** SHELL v73, só no app dele)
+
+- **O que mudou no `WK`, sem alongar o treino:** `a_1` de 6-10 para 8-12 (com halter, 28 → 30 é salto de 7%); C: inclinado 4→5, lateral 4→5, desenvolvimento 4→3, tríceps polia 3→2; D: remada 3→4, rosca direta 5→4.
+- **Por quê:** dados reais de 23/10 a 07/12 (22 treinos: A 8, C 6, B 5, D 3 = 3,3 por semana). Inclinado do A parado em 28 kg × 8 desde outubro; desenvolvimento caiu de 20 para 16 kg; braços já subindo com ~21 séries por semana. Por sessão, acima de ~11 séries fracionadas por músculo o ganho extra some (Remmert 2025, preprint).
+- **Limite:** é o ajuste mais bem apoiado, não prova de "melhor possível". Rever com 6 semanas de A-B-C-D sem pular, peso semanal e cintura mensal.
+
+**Antes:** 2026-12-29.02 (**Auditoria profunda: correções nos dois apps.** SHELL v72)
 
 - **Paridade geral:** função de mesmo nome tem o mesmo corpo; diferença só com motivo em `tools/tests/paridade.json` (no repo do MeuTreino). Mexeu num app, rode `t_paridade.js`.
 - **Dia do registro:** `diaReg()`/`setDiaReg()` (hoje ou ontem) valem para peso, comida, sono e cardio; voltar ao app em outro dia volta para hoje (`conferirTela`).

@@ -8,7 +8,7 @@ const S=a=>a.map(([kg,reps,rir])=>({kg:String(kg),reps:String(reps),rir:rir==nul
 async function sug(id, day, idx, sets, extra){
   const s={meutreino_logs_v1:JSON.stringify({[id]:[{date:D(9),sets:S(sets)},{date:D(2),sets:S(sets)}]}), ...(extra||{})};
   const w=await load('his', s, {}); await w._tick(120);
-  const e=w.dayEx(day)[idx];
+  let e=w.dayEx(day)[idx]; if(id==='a_1') e={...e, r:'6-10'};   // os casos foram escritos para 6-10; o programa passou a 8-12 em 30/12
   return {w, e, g:w.suggestNext(id, e)};
 }
 (async()=>{

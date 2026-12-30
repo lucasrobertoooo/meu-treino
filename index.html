@@ -2116,7 +2116,7 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ 
 </script>
 <script>
 /* ============ VERSÃO (visível na aba Mais pra confirmar deploy) ============ */
-const APP_VERSION = '2026-12-29.02';
+const APP_VERSION = '2026-12-30.01';
 
 /* ============ ÍCONES (Lucide, inline) ============ */
 const I = {
@@ -2156,7 +2156,7 @@ const I = {
 /* ============ DADOS ============ */
 const WK = {
   A:{name:"Push 1", focus:"Peito · tríceps", type:"push", ex:[
-    {id:"a_1", n:"Supino inclinado halter 30°", s:4, r:"6-10", t:"comp", mg:{peito_sup:1, triceps:0.5, ombro_ant:0.5}, cue:"Desce até o peito abrir. <em>Escápula presa</em> — se soltar, vira ombro."},
+    {id:"a_1", n:"Supino inclinado halter 30°", s:4, r:"8-12", t:"comp", mg:{peito_sup:1, triceps:0.5, ombro_ant:0.5}, cue:"Desce até o peito abrir. <em>Escápula presa</em> — se soltar, vira ombro."},
     {id:"a_2", n:"Supino reto halter ou máquina", s:4, r:"8-12", t:"comp", mg:{peito_med:1, triceps:0.5, ombro_ant:0.5}, cue:"<em>Escápula presa</em> antes de descer. Cotovelo a 45°, nem colado nem aberto."},
     {id:"a_3", n:"Crucifixo na polia baixa", s:4, r:"12-15", t:"iso", mg:{peito_sup:1, peito_med:0.5}, cue:"<em>Estica bem embaixo.</em> Punhos se cruzam acima da linha do peito."},
     {id:"a_4", n:"Elevação lateral com halter em pé (bilateral)", s:4, r:"12-16", t:"iso", mg:{ombro_lat:1}, cue:"<em>Sobe pelo cotovelo.</em> Ombro subindo junto = peso alto."},
@@ -2176,21 +2176,21 @@ const WK = {
     {id:"b_10", n:"Panturrilha", s:3, r:"12-16", t:"iso", mg:{panturrilha:1}, cue:"<em>Estica embaixo, 1s em cima.</em> Meia amplitude rápida não conta."},
   ]},
   C:{name:"Push 2", focus:"Ombro · peito · tríceps", type:"push", ex:[
-    {id:"c_3", n:"Supino inclinado halter 30°", s:4, r:"8-12", t:"comp", mg:{peito_sup:1, triceps:0.5, ombro_ant:0.5}, cue:"2ª dose da semana. <em>Escápula presa</em>, desce alongado. Carga pode ser menor."},
-    {id:"c_2", n:"Elevação lateral com halter no banco inclinado 75°", s:4, r:"12-16", t:"iso", mg:{ombro_lat:1}, cue:"Tronco apoiado a 75°. <em>Sobe pelo cotovelo</em>, sem balanço."},
-    {id:"c_1", n:"Desenvolvimento sentado com halter", s:4, r:"6-10", t:"comp", mg:{ombro_ant:1, ombro_lat:0.5, triceps:0.5}, cue:"<em>Desce até o cotovelo passar da linha do ombro.</em> Lombar no encosto."},
+    {id:"c_3", n:"Supino inclinado halter 30°", s:5, r:"8-12", t:"comp", mg:{peito_sup:1, triceps:0.5, ombro_ant:0.5}, cue:"2ª dose da semana. <em>Escápula presa</em>, desce alongado. Carga pode ser menor."},
+    {id:"c_2", n:"Elevação lateral com halter no banco inclinado 75°", s:5, r:"12-16", t:"iso", mg:{ombro_lat:1}, cue:"Tronco apoiado a 75°. <em>Sobe pelo cotovelo</em>, sem balanço."},
+    {id:"c_1", n:"Desenvolvimento sentado com halter", s:3, r:"6-10", t:"comp", mg:{ombro_ant:1, ombro_lat:0.5, triceps:0.5}, cue:"<em>Desce até o cotovelo passar da linha do ombro.</em> Lombar no encosto."},
     {id:"c_4", n:"Peck deck ou crucifixo máquina", s:5, r:"10-15", t:"iso", mg:{peito_med:1, peito_sup:0.5}, cue:"<em>1s no alongamento</em>, não na contração. É lá que cresce."},
     {id:"c_5", n:"Extensão de tríceps acima da cabeça", s:3, r:"10-15", t:"iso", mg:{triceps:1}, cue:"<em>Cotovelo apontado pra cima e parado.</em> Braço atrás da cabeça."},
-    {id:"c_6", n:"Tríceps na polia", s:3, r:"12-15", t:"iso", mg:{triceps:1}, cue:"<em>Cotovelo colado e parado.</em> Se viaja pra frente, virou peito."},
+    {id:"c_6", n:"Tríceps na polia", s:2, r:"12-15", t:"iso", mg:{triceps:1}, cue:"<em>Cotovelo colado e parado.</em> Se viaja pra frente, virou peito."},
     // Core movido de D (2026-07-08.03) — ids mantidos (d_9/d_10) pra preservar overrides do usuário
     {id:"d_9", n:"Abdominal declinado com anilha", s:3, r:"10-15", t:"core", mg:{core:1}, cue:"<em>Enrola</em> o tronco. Progride trocando a anilha."},
   ]},
   D:{name:"Pull 2", focus:"Costas · bíceps · ombro posterior", type:"pull", ex:[
     {id:"d_1", n:"Puxada na polia (pegada neutra/fechada)", s:4, r:"8-12", t:"comp", mg:{costas:1, biceps:0.5}, cue:"<em>Cotovelo em direção ao bolso.</em> Estica o braço em cima."},
-    {id:"d_2", n:"Remada na polia ou máquina", s:3, r:"8-12", t:"comp", mg:{costas:1, biceps:0.5}, cue:"<em>Cotovelo rente ao corpo.</em> Quem rema é a costa, não o balanço."},
+    {id:"d_2", n:"Remada na polia ou máquina", s:4, r:"8-12", t:"comp", mg:{costas:1, biceps:0.5}, cue:"<em>Cotovelo rente ao corpo.</em> Quem rema é a costa, não o balanço."},
     {id:"d_3", n:"Crucifixo inverso", s:4, r:"15-20", t:"iso", mg:{ombro_post:1}, cue:"2ª dose da semana. <em>Cotovelo pra fora</em>, sem deixar o trapézio subir."},
     {id:"d_4", n:"Elevação lateral polia unilateral cabo atrás do corpo (alongado)", s:3, r:"12-16 por lado", t:"iso", mg:{ombro_lat:1}, cue:"Cabo por trás do corpo = <em>tensão já desde embaixo</em>, onde o halter não dá."},
-    {id:"d_5", n:"Rosca direta na polia ou halter", s:5, r:"10-15", t:"iso", mg:{biceps:1}, cue:"<em>Cotovelo parado ao lado do corpo.</em> Desce até esticar. Drop na última.", cueLeve:"<em>Cotovelo parado ao lado do corpo.</em> Desce até esticar.", drop:true},
+    {id:"d_5", n:"Rosca direta na polia ou halter", s:4, r:"10-15", t:"iso", mg:{biceps:1}, cue:"<em>Cotovelo parado ao lado do corpo.</em> Desce até esticar. Drop na última.", cueLeve:"<em>Cotovelo parado ao lado do corpo.</em> Desce até esticar.", drop:true},
     {id:"d_6", n:"Rosca martelo", s:4, r:"10-12", t:"iso", mg:{biceps:1}, cue:"Punho neutro. O <em>braquial empurra o bíceps pra cima</em> — engrossa de lado."},
     {id:"d_7", n:"Mesa flexora", s:2, r:"12-15", t:"iso", mg:{posterior:1}, cue:"<em>Quadril colado no banco.</em> Desce devagar."},
     {id:"d_8", n:"Cadeira extensora", s:2, r:"12-15", t:"iso", mg:{quadriceps:1}, cue:"<em>1s em cima.</em> Desce devagar, sem deixar cair."},
