@@ -1,0 +1,238 @@
+{
+ "his": {
+  "dias": {
+   "A": {
+    "n": "Push 1",
+    "mg": {
+     "peito_sup": 8,
+     "triceps": 11,
+     "ombro_ant": 4,
+     "peito_med": 6,
+     "ombro_lat": 4,
+     "core": 3
+    },
+    "dir": {
+     "peito_sup": 1,
+     "peito_med": 1,
+     "ombro_lat": 1,
+     "triceps": 1,
+     "core": 1
+    },
+    "bike": 0
+   },
+   "B": {
+    "n": "Pull 1",
+    "mg": {
+     "costas": 7,
+     "biceps": 8.5,
+     "ombro_post": 4,
+     "ombro_lat": 3,
+     "posterior": 2,
+     "quadriceps": 2,
+     "panturrilha": 3
+    },
+    "dir": {
+     "costas": 1,
+     "ombro_post": 1,
+     "ombro_lat": 1,
+     "biceps": 1,
+     "posterior": 1,
+     "quadriceps": 1,
+     "panturrilha": 1
+    },
+    "bike": 0
+   },
+   "C": {
+    "n": "Push 2",
+    "mg": {
+     "peito_sup": 6.5,
+     "triceps": 10,
+     "ombro_ant": 6,
+     "ombro_lat": 6,
+     "peito_med": 5,
+     "core": 3
+    },
+    "dir": {
+     "peito_sup": 1,
+     "ombro_lat": 1,
+     "ombro_ant": 1,
+     "peito_med": 1,
+     "triceps": 1,
+     "core": 1
+    },
+    "bike": 0
+   },
+   "D": {
+    "n": "Pull 2",
+    "mg": {
+     "costas": 7,
+     "biceps": 12.5,
+     "ombro_post": 4,
+     "ombro_lat": 3,
+     "posterior": 2,
+     "quadriceps": 2
+    },
+    "dir": {
+     "costas": 1,
+     "ombro_post": 1,
+     "ombro_lat": 1,
+     "biceps": 1,
+     "posterior": 1,
+     "quadriceps": 1
+    },
+    "bike": 0
+   }
+  },
+  "meta": {
+   "peito_sup": 12,
+   "peito_med": 9,
+   "triceps": 13,
+   "biceps": 14,
+   "ombro_lat": 14,
+   "costas": 14,
+   "ombro_post": 8,
+   "ombro_ant": 4,
+   "quadriceps": 4,
+   "posterior": 4,
+   "panturrilha": 3,
+   "core": 6
+  },
+  "tier": {
+   "peito_sup": 1,
+   "peito_med": 1,
+   "costas": 3,
+   "ombro_lat": 3,
+   "ombro_ant": 3,
+   "ombro_post": 3,
+   "triceps": 2,
+   "biceps": 2,
+   "quadriceps": 4,
+   "posterior": 4,
+   "panturrilha": 4,
+   "core": 4
+  }
+ },
+ "perna": {
+  "bl": "[\"peito_bracos\",\"perna\"]"
+ },
+ "hers": {
+  "dias": {
+   "A": {
+    "n": "Glúteo + quadríceps",
+    "mg": {
+     "quadriceps": 8.5,
+     "gluteo": 5,
+     "gluteo_med": 4,
+     "core": 3,
+     "cardio": 1
+    },
+    "dir": {
+     "quadriceps": 1,
+     "gluteo": 1,
+     "gluteo_med": 1,
+     "core": 1,
+     "cardio": 1
+    },
+    "bike": 20
+   },
+   "B": {
+    "n": "Superior + cardio",
+    "mg": {
+     "costas": 6,
+     "biceps": 3,
+     "peito_med": 3,
+     "triceps": 3,
+     "ombro_ant": 3,
+     "ombro_lat": 1.5,
+     "cardio": 1
+    },
+    "dir": {
+     "costas": 1,
+     "peito_med": 1,
+     "ombro_ant": 1,
+     "cardio": 1
+    },
+    "bike": 35
+   },
+   "C": {
+    "n": "Posterior + glúteo",
+    "mg": {
+     "posterior": 9.5,
+     "gluteo": 6.5,
+     "quadriceps": 3,
+     "gluteo_med": 3,
+     "core": 3,
+     "cardio": 1
+    },
+    "dir": {
+     "posterior": 1,
+     "quadriceps": 1,
+     "gluteo": 1,
+     "gluteo_med": 1,
+     "core": 1,
+     "cardio": 1
+    },
+    "bike": 20
+   },
+   "D": {
+    "n": "Glúteo volume",
+    "mg": {
+     "gluteo": 7.5,
+     "quadriceps": 3,
+     "posterior": 5,
+     "gluteo_med": 3,
+     "core": 3,
+     "cardio": 1
+    },
+    "dir": {
+     "gluteo": 1,
+     "posterior": 1,
+     "gluteo_med": 1,
+     "core": 1,
+     "cardio": 1
+    },
+    "bike": 20
+   },
+   "E": {
+    "n": "Cardio na bike",
+    "mg": {
+     "cardio": 1
+    },
+    "dir": {
+     "cardio": 1
+    },
+    "bike": 40
+   }
+  },
+  "meta": {
+   "gluteo": 16,
+   "gluteo_med": 10,
+   "quadriceps": 10,
+   "posterior": 8,
+   "panturrilha": 6,
+   "core": 8,
+   "cardio": 2,
+   "peito_med": 4,
+   "costas": 6,
+   "ombro_ant": 4,
+   "ombro_lat": 4,
+   "biceps": 4,
+   "triceps": 4
+  },
+  "tier": {
+   "gluteo": 1,
+   "gluteo_med": 1,
+   "quadriceps": 2,
+   "posterior": 2,
+   "panturrilha": 3,
+   "core": 3,
+   "cardio": 3,
+   "peito_med": 3,
+   "costas": 3,
+   "ombro_ant": 3,
+   "ombro_lat": 3,
+   "biceps": 3,
+   "triceps": 3
+  }
+ }
+}

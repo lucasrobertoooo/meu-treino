@@ -100,7 +100,7 @@ async function cenario(app){
     const idY=A.exId(dia,0);
     ok(idY===idX,'o exercício foi pro 1º lugar', {idX, idY});
     const cedo=A.suggestNext(idX, A.dayEx(dia)[0]);
-    ok(cedo && cedo.reps===rng.max,'mais cedo: meta mira o TOPO da faixa', cedo);
+    ok(cedo && cedo.reps===Math.min(rng.max,normal.reps+1),'mais cedo: uma rep a mais, sem pular pro topo', cedo);
     // faixa curta (10-12 no plano dela): o +1 normal JÁ chega no topo, e aí a posição não muda nada — sem explicação a dar
     ok(cedo && (normal.reps>=rng.max || /mais cedo/.test(cedo.why||'')),'e explica o porquê (quando a posição muda a meta)', cedo&&cedo.why);
     // agora joga pro fim

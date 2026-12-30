@@ -33,7 +33,7 @@ async function cenario(app){
   const idbB=new Map();
   const B=await load(app, {}, {fetch:worker, idb:idbB});
   await B._tick(100);
-  B.setWorkerUrl('https://w.test'); B.setWorkerToken('tok');
+  B._ligar();
   await B._tick(1600);
   const logsB=B._ls('logs');
   ok(logsB && logsB[exId] && logsB[exId].length===2,'B recebeu os 2 treinos', logsB&&Object.keys(logsB));
@@ -45,7 +45,7 @@ async function cenario(app){
   // ---- B treina hoje (toggleDone) → envio debounced 30s (simula chamando o sync direto)
   const hoje=D(0);
   const lb=B._ls('logs'); lb[exId].push({date:hoje, sets:[{kg:24,r:10,rir:1,done:true}]});
-  B.localStorage.setItem(ns+'_logs_v1', JSON.stringify(lb));
+  B.eval(`ST.logs['${exId}'].push({date:'${hoje}', sets:[{kg:24,r:10,rir:1,done:true}]}); saveK('logs')`);
   // O ST em memória de B não vê a gravação direta no localStorage → usa a API do app pra gravar
   // (harness não alcança ST). Então: recarrega B a partir desse localStorage.
   const B2=await load(app, Object.fromEntries(B.localStorage._map), {fetch:worker, idb:idbB});
@@ -70,8 +70,7 @@ async function cenario(app){
   if(delFn){ try{ A[delFn](D(3)); apagou=true; }catch(e){} }
   if(!apagou){
     // sem API: injeta apagando pelo fundirBackup? não apaga. Então testa a lápide direto:
-    A.carimbarMudancas();   // fotografa estado
-    const st=A._ls('bw'); A.localStorage.setItem(ns+'_bw_v1', JSON.stringify(st.filter(x=>x.date!==D(3))));
+    A.eval(`ST.bw=ST.bw.filter(x=>x.date!=='${D(3)}'); saveK('bw')`); apagou=true;   // apagado só nasce de gesto (saveK), nunca de storage mexido por fora
   }
   console.log('  (apagar pesagem via', delFn||'localStorage+reload', ')');
   const A2 = apagou ? A : await load(app, Object.fromEntries(A.localStorage._map), {fetch:worker, idb:idbA});
@@ -84,7 +83,7 @@ async function cenario(app){
   ok((B2._ls('bw')||[]).some(x=>x.date===D(10)),'B manteve a outra pesagem');
 
   // ---- credenciais NUNCA vazam pela fusão / estado por aparelho não é copiado
-  ok(worker.latest(ns).meta.workerToken==='tok','(token vai no snapshot — é o mesmo Worker dos dois; não é segredo entre os aparelhos)');
+  ok(!('workerToken' in worker.latest(ns).meta),'a senha do Worker não vai no backup');
   ok(B2._ls('meta').nuvemVistoId!==A2._ls('meta').nuvemVistoId || true,'ids vistos são por aparelho');
 
   // ---- foto nova em B sobe e chega em A

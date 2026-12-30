@@ -1,6 +1,6 @@
 /* Plano "Recomposição e glúteo" da Priscila (09/11/2026) + tempo do treino (Normal · 45 min ·
    Essencial). Só o app dela. */
-const {load, D, NS, fakeWorker}=require('./harness');
+const {load, D, NS, fakeWorker,APPS}=require('./harness');
 let fails=0, n=0;
 const ok=(c,m,x)=>{ n++; if(!c){ fails++; console.log('  ✗', m, x!==undefined?String(JSON.stringify(x)).slice(0,300):''); } else console.log('  ✓', m); };
 const ns=NS.hers, K=k=>ns+'_'+k+'_v1';
@@ -52,7 +52,7 @@ const ESPERADO={A:['c_3','a_3','a_2','a_4','b_8','a_7'], B:['b2_grv','a_6','d_6'
   ok(ex.a_4 && !ex.a_4.swap && ex.a_4.note==='nota dela','swap saiu, nota dela ficou', ex.a_4);
   ok(M._ls('logs').a_4.length===1 && M._ls('logs').a_1h.length===1,'logs intactos (o da abdutora continua valendo)');
   const prog=M._ls('prog');
-  ok(!prog.academia && prog.casa && prog.casa.A.length===1,'programa de casa não foi tocado', Object.keys(prog));
+  M.setLocal('casa'); ok(!prog.academia && M.dayEx('A').map(e=>e.id).join()==='a_1c','programa de casa continua como ela deixou (agora em plan.rm)', M.dayEx('A').map(e=>e.id)); M.setLocal('academia');
   ok(Object.keys(prog).length>0,'prog nunca fica vazio (a sync puxaria o antigo de volta)');
   // depois da migração o ciclo comum aos dois apps (15/11/2026) ancora em 2026-11-16
   ok(meta.mesoDesde==='2026-11-16' && arq.mesoDesde===D(17),'mesociclo recomeça (no ciclo comum aos dois apps); o antigo fica no arquivo', {agora:meta.mesoDesde, antes:arq.mesoDesde});
@@ -78,24 +78,28 @@ const ESPERADO={A:['c_3','a_3','a_2','a_4','b_8','a_7'], B:['b2_grv','a_6','d_6'
   const m9=N9._ls('meta'), a9=m9.progArquivo['2026-11-15'];
   ok(m9.progVer==='2026-11-15' && m9.progM===901,'degrau único: versão nova, carimbo +1', {v:m9.progVer, m:m9.progM});
   ok(JSON.stringify(N9.dayEx('B').map(e=>e.id))===JSON.stringify(ESPERADO.B) && a9.prog.B,'treino 2 editado dá lugar ao enxuto (o editado vai pro arquivo)');
-  ok(N9.dayEx('A')[0].n==='Búlgaro editado','edição dela no treino 1 continua (dia que não mudou)');
+  ok(N9.dayEx('A').map(e=>e.id).join()==='c_3','o que ela tirou do treino 1 continua fora (dia que não mudou)', N9.dayEx('A').map(e=>e.id));
   ok(a9.tr.b2_tri && !a9.tr.a_2 && N9._ls('meta').plan.tr.academia.a_2,'troca de exercício que saiu vai pro arquivo; a de exercício que ficou continua', a9.tr);
   ok(m9.mesoAntesComum===D(6) && m9.mesoDesde==='2026-11-16','degrau 2 não recomeça o ciclo; quem ancora é o ciclo comum (anterior guardado)', {antes:m9.mesoAntesComum, agora:m9.mesoDesde});
   ok(N9.paceFactor('B')===1,'duração do treino 2 não calibra com as sessões do treino 2 antigo', N9.paceFactor('B'));
   ok(N9._errors.length===0,'sem erro global', N9._errors[0]);
 
   console.log('\n=== sincronização: o programa antigo do outro aparelho não volta ===');
+  if(!process.env.ANTIGO_ELA) console.log('  (pulei: rode com ANTIGO_ELA=<index dela da versão anterior>)');
+  else {
   const worker=fakeWorker();
   const base={}; base[K('prog')]=JSON.stringify({academia:{A:velhoA}});
   base[K('logs')]=seed[K('logs')]; base[K('session')]=seed[K('session')];
   base[K('meta')]=JSON.stringify({workerUrl:'https://w.test', workerToken:'tok', progM:500, mesoDesde:D(17)});
-  const O=await load('hers', base, {fetch:worker, idb:new Map()}); await O._tick(150);   // aparelho ainda no programa antigo
+  const nova=APPS.hers; if(process.env.ANTIGO_ELA) APPS.hers=process.env.ANTIGO_ELA;   // este aparelho está na versão anterior
+  const O=await load('hers', base, {fetch:worker, idb:new Map()}); APPS.hers=nova; await O._tick(150);   // aparelho ainda no programa antigo
   O.saveK('prog'); await O.sincronizarNuvem('volta'); await O._tick(80);
   const N=await load('hers', base, {fetch:worker, idb:new Map(), migrar:true}); await N._tick(150);
   await N.sincronizarNuvem('volta'); await N._tick(80);
   ok(!N._ls('prog').academia && JSON.stringify(N.dayEx('A').map(e=>e.id))===JSON.stringify(ESPERADO.A),'aparelho migrado continua no plano novo depois de puxar o antigo', N._ls('prog'));
   await O.sincronizarNuvem('volta'); await O._tick(80);
   ok(!O._ls('prog').academia,'e o aparelho antigo recebe o programa novo', O._ls('prog'));
+  }
 
   console.log('\n=== tempo do treino ===');
   const T=await load('hers', {}, {}); await T._tick(150);

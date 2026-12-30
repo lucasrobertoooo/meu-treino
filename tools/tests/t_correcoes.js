@@ -87,7 +87,7 @@ async function cenario(app){
   const fora=J.foraHoje(dX);
   ok(fora.size>0 && !J.isWorkoutComplete(dX),'(controle) nada feito = incompleto');
   const logs={}; L2.forEach((x,i)=>{ if(!fora.has(i)) logs[J.exId(dX,i)]=[sess(D(0),Array.from({length:J.exSets(x)},()=>[20,10]))]; });
-  const s11={}; s11[K('logs')]=JSON.stringify(logs); s11[K('meta')]=JSON.stringify({shortDays:{[D(0)]:{d:dX,min:25}}, plan:{hoje:{data:D(0), ord:{[dX]:ids}, tr:{}}}});
+  const s11={}; s11[K('logs')]=JSON.stringify(logs); s11[K('meta')]=JSON.stringify({shortDays:JSON.parse(J.localStorage.getItem(K('meta'))).shortDays, plan:{hoje:{data:D(0), ord:{[dX]:ids}, tr:{}}}});
   const Kk=await load(app,s11,{}); await Kk._tick(150);
   ok(Kk.isWorkoutComplete(dX),'Essencial: feito tudo o que ficou = treino completo (antes nunca fechava)');
   if(app==='hers'){
@@ -96,9 +96,9 @@ async function cenario(app){
     const dd=M.diasProg()[0]; const base=M.dayEx(dd).map(x=>x.id);
     const alvo=base[3]; M.planAbrir(dd,3); M.planSetEsc('hoje'); M.planFazerAgora();
     const iTela=M.dayEx(dd).findIndex(x=>x.id===alvo);
-    M.openExEdit(alvo, dd, iTela); M.pickBank('Core', 0); await M._tick(20);
-    const prog=M._ls('prog').academia[dd].map(x=>x.id);
-    ok(prog[0]===base[0] && !prog.includes(alvo),'trocou o exercício do card (não o 1º do programa)', {antes:base, depois:prog});
+    M.openExEdit(alvo, dd, iTela); M.trocarDoEditor(); const sub=M.altsDe(M.exById(alvo))[0].key; M.planTrocar(sub); await M._tick(20);
+    const prog=M.dayEx(dd);
+    ok(prog.find(x=>x.id===alvo)._alt===sub && prog.filter(x=>x._alt).length===1,'trocou o exercício do card (não o 1º do programa)', prog.map(x=>[x.id,x._alt]));
     // 13. faixa que mudou no plano novo: sessões antigas não mandam descer a carga
     const s13={}; s13[K('logs')]=JSON.stringify({a_4:[sess(D(21),[[40,13],[40,13],[40,13],[40,13]]),sess(D(14),[[40,13],[40,13],[40,13],[40,13]]),sess(D(7),[[40,14],[40,14],[40,14],[40,14]])]});
     const N=await load(app,s13,{migrar:true}); await N._tick(150);

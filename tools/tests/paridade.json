@@ -1,0 +1,793 @@
+{
+ "diferentes": {
+  "planEscopo": {
+   "motivo": "plano: ela tem dois programas (academia e casa), ele tem um",
+   "dele": "faad12a8bb",
+   "dela": "34e42381ee"
+  },
+  "setsBase": {
+   "motivo": "plano: blocos de ênfase (peito/perna) só existem no treino dele",
+   "dele": "7323985b2b",
+   "dela": "78fe17e5ae"
+  },
+  "ajusteDaSerie": {
+   "motivo": "plano: no plano dela a carga nunca sobe no meio do treino (HANDOFF dela, 29/12)",
+   "dele": "57ba64c813",
+   "dela": "ac862be856"
+  },
+  "_progBase": {
+   "motivo": "plano: idem: qual programa está valendo",
+   "dele": "66a3af0853",
+   "dela": "1f9ad7712e"
+  },
+  "focoPadrao": {
+   "motivo": "plano: foco vem do bloco dele / glúteo no plano dela",
+   "dele": "cc7494475e",
+   "dela": "8271996acb"
+  },
+  "mesoSemana": {
+   "motivo": "plano: reserva do relógio do bloco, que só ele tem",
+   "dele": "c8dec2657f",
+   "dela": "644a04a1af"
+  },
+  "emDeload": {
+   "motivo": "plano: semana leve dispensada só no dele (HANDOFF dela, 08/12)",
+   "dele": "8fdeb4ce85",
+   "dela": "dd52e72175"
+  },
+  "exSets": {
+   "motivo": "plano: blocos dele; cardio dela conta tempo",
+   "dele": "b161ca0442",
+   "dela": "977c2f33f0"
+  },
+  "motivoSeries": {
+   "motivo": "plano: blocos dele",
+   "dele": "6819e38384",
+   "dela": "4daf10a6d0"
+  },
+  "anteciparDeload": {
+   "motivo": "inofensiva: só o texto da pergunta",
+   "dele": "11974e36fd",
+   "dela": "0f0617cd13"
+  },
+  "maybeShowA2HSBanner": {
+   "motivo": "decidir: ela entra pelo Meu Cuidado; a faixa de instalar foi tirada",
+   "dele": "9ded8f7571",
+   "dela": "d4b22701bf"
+  },
+  "migrateLogsStableId": {
+   "motivo": "inofensiva: ele também leva swapAt/swapSnooze",
+   "dele": "a9a504153c",
+   "dela": "fc881f3050"
+  },
+  "exById": {
+   "motivo": "plano: dois programas e ST.prog antigo",
+   "dele": "a206699ce1",
+   "dela": "d05c79c111"
+  },
+  "historicalBestE1RM": {
+   "motivo": "plano: graviton",
+   "dele": "0cdd724307",
+   "dela": "6b8e681aaf"
+  },
+  "topoAtingido": {
+   "motivo": "plano: ele tem folga de 1-2 reps; ela não (HANDOFF dele, 24/11)",
+   "dele": "2e069ddae2",
+   "dela": "5b67251239"
+  },
+  "alvosPorSerie": {
+   "motivo": "plano: 1 a 3 sobrando x 0 a 2 sobrando",
+   "dele": "7091ac6010",
+   "dela": "4d8fe80e06"
+  },
+  "detectPlateau": {
+   "motivo": "plano: graviton e faixa que mudou em 09/11",
+   "dele": "d4bc4b6683",
+   "dela": "a979716456"
+  },
+  "curvaProgresso": {
+   "motivo": "plano: graviton",
+   "dele": "dd5d8587fc",
+   "dela": "809e5bd416"
+  },
+  "fadigaGlobal": {
+   "motivo": "plano: bike e graviton não contam",
+   "dele": "117d458a4e",
+   "dela": "458fd73a81"
+  },
+  "needsDeload": {
+   "motivo": "plano: na semana 4 dispensada por faltas o aviso fica calado; só o dele tem dispensa",
+   "dele": "a3bffa70d6",
+   "dela": "25b3b275ce"
+  },
+  "posOfExId": {
+   "motivo": "inofensiva: ele aceita chave posicional antiga",
+   "dele": "934a952a77",
+   "dela": "cba0633804"
+  },
+  "dayOfExId": {
+   "motivo": "plano: dois programas; nos dois o exercício tirado mantém o dia",
+   "dele": "9061454733",
+   "dela": "0e238f7f7b"
+  },
+  "_render": {
+   "motivo": "plano: academia/casa (dela)",
+   "dele": "8b2cfaf7d9",
+   "dela": "69da1bde9f"
+  },
+  "registrarCamposDesconhecidos": {
+   "motivo": "armazenamento: campo próprio em meta.customMeasures (dele) ou measureCfg (dela)",
+   "dele": "3685b92c4b",
+   "dela": "a55ff182a6"
+  },
+  "allMeasureFields": {
+   "motivo": "armazenamento: idem",
+   "dele": "0b62b20ce6",
+   "dela": "2ea5ac372a"
+  },
+  "miniSpark": {
+   "motivo": "constante: cor",
+   "dele": "3fc63830a9",
+   "dela": "ee67ae37bf"
+  },
+  "atalhoHtml": {
+   "motivo": "constante: nome do Atalho",
+   "dele": "0592cc5da0",
+   "dela": "2b6bfb88d8"
+  },
+  "avisoHtml": {
+   "motivo": "constante: nome do app",
+   "dele": "7bf33605e9",
+   "dela": "e8fae5a625"
+  },
+  "avisoNegado": {
+   "motivo": "constante: nome do app",
+   "dele": "2fba3396df",
+   "dela": "f0e8058259"
+  },
+  "renderMais": {
+   "motivo": "plano: textos e cartões de cada app",
+   "dele": "eb0f261fde",
+   "dela": "0196e660a5"
+  },
+  "_fotoGet": {
+   "motivo": "armazenamento: banco de fotos com nome próprio",
+   "dele": "7c3a0c0b95",
+   "dela": "3852a2cc6d"
+  },
+  "_fotoPut": {
+   "motivo": "armazenamento: idem",
+   "dele": "01e32190f2",
+   "dela": "45b69a84d8"
+  },
+  "_fotoDel": {
+   "motivo": "armazenamento: idem",
+   "dele": "4e43145014",
+   "dela": "dab8ca4a3d"
+  },
+  "exportData": {
+   "motivo": "inofensiva: nome do arquivo; nenhum dos dois leva senha",
+   "dele": "9f2a13ebed",
+   "dela": "ca5e52d976"
+  },
+  "importarFotosDoArquivo": {
+   "motivo": "armazenamento: dois módulos de foto",
+   "dele": "99875e51ec",
+   "dela": "db208d2139"
+  },
+  "resetData": {
+   "motivo": "armazenamento: banco de fotos",
+   "dele": "61a5e9cba5",
+   "dela": "8040bbf78f"
+  },
+  "guardarDescanso": {
+   "motivo": "constante: chave",
+   "dele": "4d1f30711d",
+   "dela": "feb957d33a"
+  },
+  "openTimer": {
+   "motivo": "inofensiva: ordem de duas linhas",
+   "dele": "b1033fa0f4",
+   "dela": "bf8152895f"
+  },
+  "closeTimer": {
+   "motivo": "constante: chave e aviso local do Android",
+   "dele": "056df7a873",
+   "dela": "e171504122"
+  },
+  "restoreTimer": {
+   "motivo": "constante: chave",
+   "dele": "965733e3cb",
+   "dela": "83c6dcb1da"
+  },
+  "pauseTimer": {
+   "motivo": "constante: chave e aviso local",
+   "dele": "7b41f26216",
+   "dela": "69b2f5b2d1"
+  },
+  "timerDone": {
+   "motivo": "constante: chave",
+   "dele": "15cedb0e1b",
+   "dela": "28992e51ee"
+  },
+  "subirAssinaturaPendente": {
+   "motivo": "constante: nome do cache de cada app e guarda de caches",
+   "dele": "989ae530a5",
+   "dela": "8808dee944"
+  },
+  "notifyTimerDone": {
+   "motivo": "inofensiva: texto e vibração",
+   "dele": "014ec9ce0c",
+   "dela": "ca8af7d236"
+  },
+  "boot": {
+   "motivo": "armazenamento: ordem da migração de fotos",
+   "dele": "9b88e82620",
+   "dela": "1cf9dd4c70"
+  },
+  "guardarFotos": {
+   "motivo": "constante: nome do cache",
+   "dele": "7883e533a3",
+   "dela": "a40dc7b0c0"
+  },
+  "I": {
+   "motivo": "inofensiva: ela tem o ícone de casa",
+   "dele": "47e4b6186b",
+   "dela": "7326ffa33a"
+  },
+  "REST": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "c96cc2c8cd",
+   "dela": "ea604b2754"
+  },
+  "MG_LABELS": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "607590b4a6",
+   "dela": "d686153878"
+  },
+  "MG_ORDER": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "fb5f782c5a",
+   "dela": "00724bc6e1"
+  },
+  "RIR_PADRAO": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "40398e1cf8",
+   "dela": "4e7cebffcb"
+  },
+  "MG_TARGETS": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "2dbc99cecc",
+   "dela": "ade91e3233"
+  },
+  "MG_COLOR": {
+   "motivo": "aparência: paleta de cada app",
+   "dele": "aa43b8c5f8",
+   "dela": "c3ed83d3f2"
+  },
+  "REC_OPT": {
+   "motivo": "inofensiva: dolorido ou dolorida",
+   "dele": "a13b1b4f47",
+   "dela": "b8b3c666e5"
+  },
+  "PHOTO_BASE": {
+   "motivo": "aparência: origem das fotos",
+   "dele": "5a376a340f",
+   "dela": "08a41b5fd7"
+  },
+  "MEASURE_FIELDS": {
+   "motivo": "plano: medidas em destaque de cada um",
+   "dele": "466b3afb98",
+   "dela": "0bfa76400f"
+  },
+  "LS": {
+   "motivo": "armazenamento: chaves e nomes de cada app",
+   "dele": "bf957b49ba",
+   "dela": "46560615f1"
+  },
+  "DEFAULTS": {
+   "motivo": "armazenamento: chaves e nomes de cada app",
+   "dele": "7d7f529d1a",
+   "dela": "82c3ec7e4b"
+  },
+  "A2HS_DISMISS_KEY": {
+   "motivo": "armazenamento: chaves e nomes de cada app",
+   "dele": "ca80294777",
+   "dela": "b0386d4873"
+  },
+  "LAYOUT_ANTIGO_MAP": {
+   "motivo": "armazenamento: posições antigas de cada programa",
+   "dele": "9f3b4c5b14",
+   "dela": "98f04576cc"
+  },
+  "_CHAVE_LUGAR": {
+   "motivo": "constante: chave",
+   "dele": "5b7febeb41",
+   "dela": "29427283f1"
+  },
+  "METAS": {
+   "motivo": "plano: metas de comida de cada um",
+   "dele": "9785a40b40",
+   "dela": "4a830b231f"
+  },
+  "NUVEM_APP": {
+   "motivo": "armazenamento: chaves e nomes de cada app",
+   "dele": "810466967d",
+   "dela": "f72ca10b21"
+  },
+  "TEXTO_LIVRE": {
+   "motivo": "armazenamento: ângulo de foto é texto livre só no dele",
+   "dele": "24934bced4",
+   "dela": "630ef3440b"
+  },
+  "AVISO_K": {
+   "motivo": "constante: chave",
+   "dele": "858d10e324",
+   "dela": "cd4173aa4f"
+  },
+  "dicaSerie": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "2b3de29c71",
+   "dela": "51bbd1cc9f"
+  },
+  "preencherSerie": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "2cea5bc646",
+   "dela": "642af714a8"
+  },
+  "reabrirSessao": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "6f24ca0e4a",
+   "dela": "8dc679e44c"
+  },
+  "altsDe": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "0a0421546e",
+   "dela": "1e2e00c7cc"
+  },
+  "openBankPicker": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "d4928f920d",
+   "dela": "2d416e6a56"
+  },
+  "renderFocoEditor": {
+   "motivo": "plano: só o texto: ela tem o dia de mais cardio",
+   "dele": "b5f68fb547",
+   "dela": "06d516ee06"
+  },
+  "musculosParados": {
+   "motivo": "plano: lista de músculos de cada programa; no dele segue o bloco",
+   "dele": "bec81f9f72",
+   "dela": "19c1c5f4ec"
+  },
+  "cardAtrasados": {
+   "motivo": "plano: só o texto e a lista de dias (ela tem o dia E)",
+   "dele": "01fd864f74",
+   "dela": "d7ea747221"
+  },
+  "faseMeso": {
+   "motivo": "plano: idem, e 1 a 3 sobrando no texto dela",
+   "dele": "c8db533a2c",
+   "dela": "df691fed5c"
+  },
+  "recalcPrioridades": {
+   "motivo": "plano: prioridade vem do bloco (dele) ou do foco (dela)",
+   "dele": "deb152fa5a",
+   "dela": "4f1481da37"
+  },
+  "saveK": {
+   "motivo": "inofensiva: a mesma conta, separada em função num dos apps",
+   "dele": "dfd48e0dcc",
+   "dela": "0ace162863"
+  },
+  "startSession": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "5acc3135fc",
+   "dela": "94121c2832"
+  },
+  "juntarRegistros": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "1981b4e376",
+   "dela": "5fd75442d0"
+  },
+  "endSession": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "6d1388f870",
+   "dela": "340c44bd1f"
+  },
+  "alreadyCelebratedToday": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "45ea08715d",
+   "dela": "0f621c21bb"
+  },
+  "gatherWorkoutSummary": {
+   "motivo": "plano: graviton: kg é ajuda",
+   "dele": "c44c25e334",
+   "dela": "7933c01da6"
+  },
+  "showCelebration": {
+   "motivo": "inofensiva: emoji ou ícone",
+   "dele": "28afcb46cb",
+   "dela": "f0c2ef92cb"
+  },
+  "regLinha": {
+   "motivo": "inofensiva: o editor dela recebe também dia e posição",
+   "dele": "358a2f1b34",
+   "dela": "e2485a68b4"
+  },
+  "regBotao": {
+   "motivo": "inofensiva: o editor dela recebe também dia e posição",
+   "dele": "94f8493f0a",
+   "dela": "eb4586e8d7"
+  },
+  "openExEdit": {
+   "motivo": "decidir: no dela o editor também troca e tira; no dele isso fica no painel de troca",
+   "dele": "4a81b66c7e",
+   "dela": "66996521a1"
+  },
+  "somaDoTreino": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "e169569661",
+   "dela": "45cdba93c0"
+  },
+  "refazerRegistro": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "4a248720e0",
+   "dela": "270ba1d8cc"
+  },
+  "refazerRegistros": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "b47c1aafa6",
+   "dela": "f00dd3a963"
+  },
+  "pickHomeSessions": {
+   "motivo": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+   "dele": "ca57d73408",
+   "dela": "966535f4a8"
+  },
+  "isPRSession": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "f9cec5f1c4",
+   "dela": "99d48abd2b"
+  },
+  "suggestFrom": {
+   "motivo": "plano: todas as séries previstas no topo, na mesma carga, sem falha (HANDOFF dela, 29/12)",
+   "dele": "7898f3cfd2",
+   "dela": "cf7bd67ab7"
+  },
+  "metaTxt": {
+   "motivo": "plano: graviton: kg de ajuda",
+   "dele": "1d48e3aafe",
+   "dela": "b74a78c806"
+  },
+  "esforcoTxt": {
+   "motivo": "plano: 1 a 3 sobrando x 0 a 2",
+   "dele": "7d92be6403",
+   "dela": "84a2328598"
+  },
+  "fatorVolta": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "dd2522c9d4",
+   "dela": "ffd07e1bee"
+  },
+  "suggestNext": {
+   "motivo": "plano: cardio e graviton",
+   "dele": "8879d4e338",
+   "dela": "555e48f3ba"
+  },
+  "progressState": {
+   "motivo": "plano: cardio, graviton, faixa mudada e textos de cada objetivo",
+   "dele": "f6bdff21ca",
+   "dela": "2d4f25a288"
+  },
+  "paceFactor": {
+   "motivo": "plano: só sessões do plano novo dela",
+   "dele": "f40a67f287",
+   "dela": "bf8bff73c5"
+  },
+  "shortPlan": {
+   "motivo": "plano: bike encolhe primeiro; lista Essencial do plano dela",
+   "dele": "b3c53d56ec",
+   "dela": "4f4958c444"
+  },
+  "suggestedNextDay": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "2dd1a1044a",
+   "dela": "5f97e89c7b"
+  },
+  "sessionsForDay": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "1b5a6c91a7",
+   "dela": "0820df616a"
+  },
+  "renderDays": {
+   "motivo": "plano: cartão do bloco (dele), academia/casa (dela)",
+   "dele": "5a9c34ebde",
+   "dela": "1d228839b7"
+  },
+  "toggleDone": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "2867c448fd",
+   "dela": "74b2b0afae"
+  },
+  "renderHomeDay": {
+   "motivo": "plano: cardio e bloco de comentário",
+   "dele": "c8326bb07e",
+   "dela": "5a911d1f4a"
+  },
+  "saveMeasures": {
+   "motivo": "armazenamento: nota em note (dele) ou nota (dela)",
+   "dele": "040933403f",
+   "dela": "3b4dfa72c8"
+  },
+  "addPhoto": {
+   "motivo": "armazenamento: dois módulos de foto",
+   "dele": "93a4d73844",
+   "dela": "b6ea6a153d"
+  },
+  "openPhotoCompare": {
+   "motivo": "armazenamento: dois módulos de foto",
+   "dele": "868e67cbf8",
+   "dela": "903356946b"
+  },
+  "maisLeitura": {
+   "motivo": "plano: texto de cada objetivo",
+   "dele": "7c50abd5e2",
+   "dela": "c46db3611d"
+  },
+  "sincronizarFotos": {
+   "motivo": "armazenamento: ângulo padrão front/frente",
+   "dele": "6eae0e4555",
+   "dela": "e90234933a"
+  },
+  "fundirBackup": {
+   "motivo": "plano: prog, measureCfg (dela); bloco (dele)",
+   "dele": "99a77db024",
+   "dela": "d64a2ed53d"
+  },
+  "EX_BANK": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "4e952de3fb",
+   "dela": "207bc1469b"
+  },
+  "EXCAT": {
+   "motivo": "plano: catálogos próprios; k vem da tabela masculina ou feminina",
+   "dele": "9ecc19f903",
+   "dela": "de197af96a"
+  },
+  "RIR_REGRA": {
+   "motivo": "plano: metas e ritmo de peso de cada um (ele ganha, ela perde)",
+   "dele": "c43031f1a3",
+   "dela": "f2fec0c5a5"
+  },
+  "PHOTO_LOCAL": {
+   "motivo": "aparência: fotos de cada catálogo",
+   "dele": "79333370a7",
+   "dela": "51ebf8df17"
+  },
+  "FOTO_TOPO": {
+   "motivo": "inofensiva: mesmo valor, escrito de outro jeito",
+   "dele": "2ff8d8863c",
+   "dela": "92a3f164b3"
+  },
+  "PRINC": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "facb1b2846",
+   "dela": "5cd642d43f"
+  },
+  "FOOD_DB": {
+   "motivo": "plano: alimentos do dia a dia de cada um",
+   "dele": "1cf3279848",
+   "dela": "cb6448fcde"
+  },
+  "EXERCISE_ALTERNATIVES": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "4315dc003b",
+   "dela": "4e4c3d9a14"
+  },
+  "HOME_SESSIONS": {
+   "motivo": "plano: treino, metas e textos próprios de cada um",
+   "dele": "2924ab64e2",
+   "dela": "89a9eceea2"
+  },
+  "META_DIA": {
+   "motivo": "plano: metas e ritmo de peso de cada um (ele ganha, ela perde)",
+   "dele": "85b15cf013",
+   "dela": "38ead8a7fa"
+  },
+  "RITMO_ALVO": {
+   "motivo": "plano: metas e ritmo de peso de cada um (ele ganha, ela perde)",
+   "dele": "794bc6b11b",
+   "dela": "46b3c22c8d"
+  },
+  "FOTO_GET": {
+   "motivo": "armazenamento: dois módulos de foto",
+   "dele": "c0e3235aaf",
+   "dela": "2670273544"
+  },
+  "_histKey": {
+   "motivo": "plano: ela tem academia e casa como programas separados; ele tem um só",
+   "dele": "6aa2112a1f",
+   "dela": "34c768bbce"
+  },
+  "renderDay": {
+   "motivo": "plano: cardio, graviton, mais cardio; mesma ordem do cartão",
+   "dele": "ee6fbecdfc",
+   "dela": "852f6d3f55"
+  },
+  "renderHoje": {
+   "motivo": "plano: metas de comida, sessões de casa só no dele",
+   "dele": "05d50cac08",
+   "dela": "73be7855b0"
+  },
+  "renderCorpo": {
+   "motivo": "plano: cardio da semana dela; medidas e fotos têm telas próprias",
+   "dele": "497f9af306",
+   "dela": "04077305bf"
+  }
+ },
+ "so_dele": {
+  "mgTarget": "plano: blocos de ênfase só no treino dele",
+  "blocoAtual": "plano: blocos de ênfase só no treino dele",
+  "blocoDesde": "plano: blocos de ênfase só no treino dele",
+  "blocoSemana": "plano: blocos de ênfase só no treino dele",
+  "blocoVencido": "plano: blocos de ênfase só no treino dele",
+  "cardCorpoPendente": "plano: fora do app dela de propósito (HANDOFF dela, 08/12)",
+  "leveDispensada": "plano: fora do app dela de propósito (HANDOFF dela, 08/12)",
+  "tierWeight": "plano: blocos de ênfase só no treino dele",
+  "acessoriosParados": "plano: blocos de ênfase só no treino dele",
+  "manterBloco": "plano: blocos de ênfase só no treino dele",
+  "trocarBloco": "plano: blocos de ênfase só no treino dele",
+  "idbReady": "armazenamento: módulo de fotos escrito duas vezes",
+  "pdbOpen": "armazenamento: módulo de fotos escrito duas vezes",
+  "pdbPut": "armazenamento: módulo de fotos escrito duas vezes",
+  "pdbGet": "armazenamento: módulo de fotos escrito duas vezes",
+  "pdbDel": "armazenamento: módulo de fotos escrito duas vezes",
+  "nextPhotoId": "armazenamento: módulo de fotos escrito duas vezes",
+  "migratePhotosToIDB": "armazenamento: módulo de fotos escrito duas vezes",
+  "photosMeta": "armazenamento: módulo de fotos escrito duas vezes",
+  "photosByAngle": "armazenamento: módulo de fotos escrito duas vezes",
+  "angleLabel": "armazenamento: módulo de fotos escrito duas vezes",
+  "anglesPresent": "armazenamento: módulo de fotos escrito duas vezes",
+  "hydratePhotos": "armazenamento: módulo de fotos escrito duas vezes",
+  "setTodayComment": "inofensiva: módulo de comentário escrito duas vezes",
+  "setTodayFreeComment": "inofensiva: módulo de comentário escrito duas vezes",
+  "commentsFor": "inofensiva: módulo de comentário escrito duas vezes",
+  "exValue": "plano: valor pelo bloco; no dela é exValorHoje",
+  "onComment": "inofensiva: módulo de comentário escrito duas vezes",
+  "onHomeComment": "inofensiva: módulo de comentário escrito duas vezes",
+  "addCustomMeasure": "armazenamento: módulo de medidas escrito duas vezes",
+  "removeCustomMeasure": "armazenamento: módulo de medidas escrito duas vezes",
+  "measureSeries": "armazenamento: módulo de medidas escrito duas vezes",
+  "addPhotoFile": "armazenamento: módulo de fotos escrito duas vezes",
+  "addPhotoCustom": "armazenamento: módulo de fotos escrito duas vezes",
+  "delPhotoById": "armazenamento: módulo de fotos escrito duas vezes",
+  "measDates": "armazenamento: módulo de medidas escrito duas vezes",
+  "openMeasCompare": "armazenamento: módulo de medidas escrito duas vezes",
+  "closeMeasCompare": "armazenamento: módulo de medidas escrito duas vezes",
+  "mcSet": "armazenamento: módulo de medidas escrito duas vezes",
+  "renderMeasCompare": "armazenamento: módulo de medidas escrito duas vezes",
+  "openMeasEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "closeMeasEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "saveMeasEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "deleteMeasEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "pcResetDates": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcSetAngle": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcSetDate": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcSetMode": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcMeta": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcWeightLine": "armazenamento: módulo de fotos escrito duas vezes",
+  "renderPhotoCompare": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcSlide": "armazenamento: módulo de fotos escrito duas vezes",
+  "pcFade": "armazenamento: módulo de fotos escrito duas vezes",
+  "pdbClear": "armazenamento: módulo de fotos escrito duas vezes",
+  "exportPhotos": "armazenamento: módulo de fotos escrito duas vezes",
+  "importPhotos": "armazenamento: módulo de fotos escrito duas vezes",
+  "WK": "plano: treino, metas e textos próprios de cada um",
+  "BLOCOS": "plano: treino, metas e textos próprios de cada um",
+  "MG_TIER_LABEL": "plano: treino, metas e textos próprios de cada um",
+  "PDB_NAME": "armazenamento: chaves e nomes de cada app",
+  "_leveDispensada": "plano: semana leve e bloco de ênfase só no treino dele",
+  "desfazerBloco": "plano: semana leve e bloco de ênfase só no treino dele",
+  "podePular": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+  "dispensadoPorCasa": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+  "quandoCasa": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+  "soFaltaDispensado": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+  "volumeRecente": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+  "DIA_SEM": "inofensiva: a mesma conta, separada em função num dos apps"
+ },
+ "so_dela": {
+  "migrarPlanoRecomposicao": "plano: migrações do plano dela",
+  "faixasMudaram": "plano: migrações do plano dela",
+  "sessoesDaFaixa": "plano: migrações do plano dela",
+  "migrarPlano1115": "plano: migrações do plano dela",
+  "apagarSyncPat": "plano: ligação com o Meu Cuidado",
+  "setSyncPat": "plano: integração com o Meu Cuidado",
+  "buildTreinoStatus": "plano: integração com o Meu Cuidado",
+  "publishTreinoStatus": "plano: integração com o Meu Cuidado",
+  "_progMode": "plano: academia/casa",
+  "degelarProg": "plano: migrações do plano dela",
+  "uid": "armazenamento: id e chave de medida",
+  "slugify": "armazenamento: id e chave de medida",
+  "setLocal": "plano: academia/casa",
+  "limparTextoDoOriginal": "conserto do que só o editor dela gravou errado",
+  "exEff": "armazenamento: troca antiga em exmeta.swap",
+  "removeCurrentEx": "decidir: trocar e tirar dentro do editor",
+  "trocarDoEditor": "decidir: trocar e tirar dentro do editor",
+  "todayComment": "inofensiva: módulo de comentário escrito duas vezes",
+  "saveDayComment": "inofensiva: módulo de comentário escrito duas vezes",
+  "dayCommentsHtml": "inofensiva: módulo de comentário escrito duas vezes",
+  "dayCommentBlock": "inofensiva: módulo de comentário escrito duas vezes",
+  "semEsforco": "plano: graviton",
+  "ehAssistida": "plano: graviton",
+  "idAssistida": "plano: graviton",
+  "suggestAssistida": "plano: graviton",
+  "cardioMinutosSemana": "plano: cardio é objetivo dela",
+  "mediaSonoSemana": "decidir: a média de sono da semana só aparece no dela",
+  "cardioDayOn": "plano: cardio é objetivo dela",
+  "toggleCardioDay": "plano: cardio é objetivo dela",
+  "exValorHoje": "plano: cardio é objetivo dela",
+  "cardioPlan": "plano: cardio é objetivo dela",
+  "addCustomMeasureField": "armazenamento: módulo de medidas escrito duas vezes",
+  "removeCustomMeasureField": "armazenamento: módulo de medidas escrito duas vezes",
+  "measureFieldStats": "armazenamento: módulo de medidas escrito duas vezes",
+  "measureSparkSvg": "armazenamento: módulo de medidas escrito duas vezes",
+  "openMeasureEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "closeMeasureEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "saveMeasureEdit": "armazenamento: módulo de medidas escrito duas vezes",
+  "deleteMeasureDate": "armazenamento: módulo de medidas escrito duas vezes",
+  "openMeasureCompare": "armazenamento: módulo de medidas escrito duas vezes",
+  "renderMeasureCompareBody": "armazenamento: módulo de medidas escrito duas vezes",
+  "closeMeasureCompare": "armazenamento: módulo de medidas escrito duas vezes",
+  "importMeasuresBackup": "armazenamento: módulo de medidas escrito duas vezes",
+  "openPhotoDB": "armazenamento: módulo de fotos escrito duas vezes",
+  "photoDBPut": "armazenamento: módulo de fotos escrito duas vezes",
+  "photoDBGet": "armazenamento: módulo de fotos escrito duas vezes",
+  "photoDBDelete": "armazenamento: módulo de fotos escrito duas vezes",
+  "photoDBGetAll": "armazenamento: módulo de fotos escrito duas vezes",
+  "photoDBClear": "armazenamento: módulo de fotos escrito duas vezes",
+  "migrateLegacyPhotos": "armazenamento: módulo de fotos escrito duas vezes",
+  "allPhotoAngles": "armazenamento: módulo de fotos escrito duas vezes",
+  "addPhotoAngle": "armazenamento: módulo de fotos escrito duas vezes",
+  "removePhotoAngle": "armazenamento: módulo de fotos escrito duas vezes",
+  "allPhotoRecords": "armazenamento: módulo de fotos escrito duas vezes",
+  "delPhoto": "armazenamento: módulo de fotos escrito duas vezes",
+  "renderPhotoSection": "armazenamento: módulo de fotos escrito duas vezes",
+  "renderPhotoThumbs": "armazenamento: módulo de fotos escrito duas vezes",
+  "fillCmpImg": "armazenamento: módulo de fotos escrito duas vezes",
+  "renderPhotoCompareBody": "armazenamento: módulo de fotos escrito duas vezes",
+  "openPhotoCompareAngle": "armazenamento: módulo de fotos escrito duas vezes",
+  "exportPhotosBackup": "armazenamento: módulo de fotos escrito duas vezes",
+  "importPhotosBackupData": "armazenamento: módulo de fotos escrito duas vezes",
+  "importPhotosBackup": "armazenamento: módulo de fotos escrito duas vezes",
+  "cancelScheduledTimerNotification": "constante: aviso local, só no Android",
+  "WK_GYM": "plano: treino, metas e textos próprios de cada um",
+  "WK_CASA": "plano: treino, metas e textos próprios de cada um",
+  "PROG_VER": "plano: treino, metas e textos próprios de cada um",
+  "FAIXA_MUDOU_1109": "plano: treino, metas e textos próprios de cada um",
+  "_TS_KEY": "plano: ligação com o Meu Cuidado",
+  "CARDIO_PISO": "plano: treino, metas e textos próprios de cada um",
+  "PHOTO_DB_NAME": "armazenamento: chaves e nomes de cada app",
+  "PHOTO_ANGLES": "armazenamento: chaves e nomes de cada app",
+  "zeroEmCasa": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "foiSemPeso": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "casaCobriu": "plano: sessão extra de casa dele dispensa exercício por séries feitas; a dela segue a regra do plano dela",
+  "cabeEmCasa": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "localDaSessao": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "_endSession": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "outroPrograma": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "doOutroPrograma": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "faixaVolta": "inofensiva: a mesma conta, separada em função num dos apps",
+  "modoDoId": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "letraDoTreino": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "treinosFeitos": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "escolheTreino": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "modoDoRegistro": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "wkDoRegistro": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "angulosComFoto": "inofensiva: a mesma conta, separada em função num dos apps",
+  "SO_CURADO": "plano: bike e exercícios próprios do programa dela",
+  "CASA_OK": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "CASA_IGUAL": "plano: ela tem academia e casa como programas separados; ele tem um só",
+  "BIKE_SO_SEMANA_CHEIA": "plano: bike e exercícios próprios do programa dela"
+ }
+}

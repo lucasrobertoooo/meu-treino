@@ -6,6 +6,7 @@ const fs=require('fs'), path=require('path');
 // jsdom local (npm install em tools/tests); o de ~/Developer/bussola sumiu em nov/2026
 const {JSDOM}=(()=>{ try{ return require('jsdom'); }catch(e){ return require('/Users/zana/Developer/bussola/node_modules/jsdom'); } })();
 const APPS={ his:'/Users/zana/Documents/MeuTreino/index.html', hers:'/Users/zana/Documents/Treino-Ela/index.html' };
+if(process.env.HIS) APPS.his=process.env.HIS; if(process.env.HERS) APPS.hers=process.env.HERS;   // outra versão do app
 const NS={ his:'meutreino', hers:'treinoela' };
 
 function fakeStorage(seed){
@@ -76,15 +77,15 @@ async function load(app, seed, opts){
     w.fetch=opts.fetch||(async()=>resp(404,'no fetch'));
     Object.defineProperty(w.navigator,'serviceWorker',{value:{register:()=>Promise.resolve({}), addEventListener(){}, getRegistrations:async()=>[], ready:Promise.resolve({pushManager:{getSubscription:async()=>null}})}, configurable:true});
     w.matchMedia=w.matchMedia||(()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}}));
-    w.scrollTo=()=>{}; w.alert=(m)=>{ w._alerts=(w._alerts||[]).concat([String(m)]); }; w.confirm=()=>true; w.prompt=()=>opts.prompt||'1';
+    w.scrollTo=()=>{}; w.alert=(m)=>{ w._alerts=(w._alerts||[]).concat([String(m)]); }; w.confirm=(m)=>{ (w._confirms=w._confirms||[]).push(String(m)); return w._confirmRet!==false; }; w._ligar=()=>w.eval("ST.meta.workerUrl='https://w.test';ST.meta.workerToken='tok';saveK('meta',true);sincronizarNuvem('config')"); w.prompt=()=>opts.prompt||'1';
     w.Notification=undefined;
     w.caches={ keys:async()=>[], delete:async()=>true, open:async()=>({match:async()=>undefined, put:async()=>{}, add:async()=>{}, keys:async()=>[]}) };
     w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){},fillRect(){},clearRect(){},getImageData:()=>({data:[]}),putImageData(){},createImageData:()=>[],setTransform(){},drawImage(){},save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},fill(){},arc(){},fillText(){},measureText:()=>({width:0})});
     w.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/jpeg;base64,AAAA';
     w.addEventListener('error', e=>errors.push(e.error?String(e.error.stack||e.error):String(e.message)));
     /* Relógio falso: opts.agora (ms) vira o "agora" do app desde o primeiro script. */
-    if(opts.agora){ const RD=w.Date, off=opts.agora-RD.now();
-      class FD extends RD{ constructor(...a){ if(a.length===0) super(RD.now()+off); else super(...a); } static now(){ return RD.now()+off; } }
+    if(opts.agora){ const RD=w.Date; w._off=opts.agora-RD.now(); w._setNow=ms=>{ w._off=ms-RD.now(); }; w._now=()=>RD.now()+w._off;
+      class FD extends RD{ constructor(...a){ if(a.length===0) super(RD.now()+w._off); else super(...a); } static now(){ return RD.now()+w._off; } }
       w.Date=FD; }
   }});
   const w=dom.window;

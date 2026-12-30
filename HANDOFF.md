@@ -2,7 +2,31 @@
 
 PWA single-file de hipertrofia ABCD Push/Pull. App pessoal pro Lucas usar no iPhone na academia.
 
-**Última atualização:** 2026-12-08.01 (estagnação: volume REAL ficava bem abaixo do programa porque B e D eram pulados. Card de músculo parado, média de 4 semanas, cobrança de peso/medida, "outra máquina" fora da progressão, semana leve dispensada com <8 treinos, inclinado do C na máquina. Só no app dele. SHELL v69)
+**Última atualização:** 2026-12-29.02 (**Auditoria profunda: correções nos dois apps.** SHELL v72)
+
+- **Paridade geral:** função de mesmo nome tem o mesmo corpo; diferença só com motivo em `tools/tests/paridade.json` (no repo do MeuTreino). Mexeu num app, rode `t_paridade.js`.
+- **Dia do registro:** `diaReg()`/`setDiaReg()` (hoje ou ontem) valem para peso, comida, sono e cardio; voltar ao app em outro dia volta para hoje (`conferirTela`).
+- **Peso do corpo:** uma implementação só (`bwDigita` → `bwFecha` → `bwGrava`); valor estranho pergunta ao SAIR do campo e, recusado, devolve o que estava salvo. Ritmo em `bwRitmo` (28 dias, com margem).
+- **Dia curto:** a lista do que fica de fora é gravada em `ST.meta.shortDays[data]` e não muda no meio do treino; série feita em exercício cortado é bônus (`extraAberto`) e não encerra o treino.
+- **Regulagem do aparelho:** `regulagemDe`, `regLinha`, `regBotao`; fica nas notas do exercício.
+- **Média de sono e de passos:** no Hoje, com 3 dias ou mais.
+- **Sync:** envio espaçado de 10 min (`nuvemAt`); cada registro funde por si (`_GAVETAS`, `fundirExmeta`).
+- **Fotos:** nenhum exercício fica sem foto; as conferidas estão em `tools/tests/fotos-conferidas.json`.
+- **Ordem de publicação:** Worker sem o alarme (W1), depois os DOIS apps, depois o Worker com o aviso pontual (W2). Esta ordem substitui a de 2026-12-29.01. **Publicado em 30/12:** W1 e os dois apps. O `push-worker/src/index.js` do repo já é o W2, ainda NÃO publicado: antes, copiar os três blocos do `wrangler.example.toml` para o `wrangler.toml` e usar `npm run deploy`.
+
+**Antes:** 2026-12-29.01 (**Troca com peso calculado + auditoria geral.** SHELL v72, cache com prefixo do app)
+
+- **Peso do substituto:** `EXCAT` (ficha por exercício: movimento, família, equipamento, convenção do kg, razão) + `cargaEstimada()`. Mesmo movimento em outra vaga usa o peso real; mesma família converte com margem de 10 a 25%; sem dado comparável, o app NÃO chuta. `viesFamilia()` corrige pelo erro das estimativas passadas (carimbo `est` na sessão).
+- **Origem das razões:** estudos onde há (Wong 2013, Saeterbakken 2011, Seo 2012), o resto tabela autorreportada (Strength Level). Não existe estudo supino → peck deck.
+- **Exercício novo precisa de 3 coisas:** `EX_BANK`, `EXCAT` e, se houver foto CERTA, `PHOTO_LOCAL`. O `t_troca.js` cobra.
+- **Fotos:** `img/` ou, com barra no nome, Free Exercise DB buscado na origem e guardado no aparelho (licença das fotos incerta: não copiar pro repositório).
+- **✓ com campo vazio** grava o número em cinza (a meta); sem meta, pede os números.
+- **Sync:** `unirSessao` junta série a série; sumiço em massa não vira lápide; senha do Worker fora do backup.
+- **Ordem de publicação:** primeiro os DOIS apps, depois o Worker (`push-worker`, CORS sem PUT barrava o envio pelo navegador).
+- **Tirar/adicionar exercício** (o dela já tinha): camadas `plan.rm` e `plan.ad`, sincronizadas.
+- **Troca no meio:** séries já feitas na vaga contam (`feitasNoSlot`).
+
+**Antes:** 2026-12-08.01 (estagnação: volume REAL ficava bem abaixo do programa porque B e D eram pulados. Card de músculo parado, média de 4 semanas, cobrança de peso/medida, "outra máquina" fora da progressão, semana leve dispensada com <8 treinos, inclinado do C na máquina. Só no app dele. SHELL v69)
 
 - 08/12 (.03): semana leve tem botão "Treinar completo" (meta.semLeveAte). Lucas quer seguir em superiores: aviso de virar bloco pode ser escondido (meta.blocoFica).
 - 08/12 (.02): botão Atualizar só testa a rede e recarrega (sem confirm, sem apagar SW/cache); não voltar ao modelo antigo.

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predeploy": "node confere-config.mjs",
     "deploy": "wrangler deploy",
     "tail": "wrangler tail",
     "secrets": "echo 'Use: wrangler secret put VAPID_SUBJECT (etc)'"

@@ -14,7 +14,7 @@ async function cenario(app){
   ok(A._ls('logs')[ex][0]._m===undefined,'1ª rodada: registro antigo fica sem _m');
   A.saveK('logs'); await A.sincronizarNuvem('volta'); await A._tick(60);
   let B=await load(app, {}, {fetch:worker, idb:new Map()}); await B._tick(100);
-  B.setWorkerUrl("https://w.test"); B.setWorkerToken("tok"); await B._tick(1600);
+  B._ligar(); await B._tick(1600);
   ok(B._ls('logs')[ex].length===1,'B recebeu o log');
   ok(B._ls('freelog').livre1 && B._ls('freelog').livre1.length===1,'B recebeu o treino livre (freelog agora funde por sessão)');
   ok(B._ls('meta').nuvemVistoId!==undefined && B._ls('meta').workerUrl==='https://w.test','B tem config própria');
@@ -26,7 +26,7 @@ async function cenario(app){
   ok(worker.puts.length===puts0,'em repouso, nenhum aparelho re-sobe (sem ping-pong)', {antes:puts0, depois:worker.puts.length});
 
   // edição concorrente da MESMA sessão: A edita e sincroniza; B edita depois e sincroniza → B vence em todos
-  const editar=(w,kg)=>{ const l=w._ls('logs'); l[ex][0].sets[0].kg=kg; w.localStorage.setItem(ns+'_logs_v1', JSON.stringify(l)); };
+  const editar=(w,kg)=>w.eval(`ST.logs['${ex}'][0].sets[0].kg=${kg}; saveK('logs')`);   // edição é gesto no app, não storage mexido por fora
   editar(A,21); A=await reload(app,A,worker,new Map()); A.saveK('logs'); await A.sincronizarNuvem('volta'); await A._tick(60);
   ok(worker.latest(ns).logs[ex][0].sets[0].kg===21 && worker.latest(ns).logs[ex][0]._m>0,'edição de A subiu com carimbo');
   editar(B,23); B=await reload(app,B,worker,new Map()); B.saveK('logs'); 
@@ -38,7 +38,7 @@ async function cenario(app){
   ok(A._ls('logs')[ex][0].sets[0].kg===23,'A recebeu a edição mais nova de B');
 
   // apagar em B → some em A; recriar em A depois → volta nos dois
-  const l=B._ls('logs'); l[ex]=[]; B.localStorage.setItem(ns+'_logs_v1', JSON.stringify(l)); B=await reload(app,B,worker,new Map()); B.saveK('logs'); await B.sincronizarNuvem('volta'); await B._tick(60);
+  B.eval(`ST.logs['${ex}']=[]; saveK('logs')`); B=await reload(app,B,worker,new Map()); await B.sincronizarNuvem('volta'); await B._tick(60);
   ok(worker.latest(ns).meta.tomb['logs:'+ex+'|'+D(5)]>0,'lápide da sessão subiu');
   await A.sincronizarNuvem('volta'); await A._tick(60);
   ok((A._ls('logs')[ex]||[]).length===0,'A apagou a sessão apagada em B');
@@ -58,17 +58,16 @@ async function cenario(app){
   ok(AF._errors.length===0,'sem erro global', AF._errors[0]);
 
   if(app==='hers'){
-    // prog: edição do programa viaja pelo carimbo meta.progM
-    const seedP=Object.fromEntries(A.localStorage._map); seedP[ns+'_prog_v1']=JSON.stringify({academia:{A:[{id:'a_1',n:'Editado A'}]}});
-    const AP=await load(app, seedP, {fetch:worker, idb:new Map()}); await AP._tick(150); AP.carimbarMudancas(); AP.saveK('prog'); await AP.sincronizarNuvem('volta'); await AP._tick(60);
-    // B tinha prog vazio → entra
+    // aparelho ainda com a cópia do dia inteiro (versão anterior): a edição chega como tirar/pôr por exercício
+    const fora=A.dayEx('A')[1].id, resto=A.dayEx('A').filter(e=>e.id!==fora);
+    const seedP=Object.fromEntries(A.localStorage._map); seedP[ns+'_prog_v1']=JSON.stringify({academia:{A:resto}});
+    const AP=await load(app, seedP, {fetch:worker, idb:new Map()}); await AP._tick(150); AP.carimbarMudancas(); AP.saveK('meta'); await AP.sincronizarNuvem('volta'); await AP._tick(60);
     await B.sincronizarNuvem('volta'); await B._tick(60);
-    ok(B._ls('prog') && B._ls('prog').academia && B._ls('prog').academia.A[0].n==='Editado A','B recebeu o programa editado');
+    ok(!B.dayEx('A').some(e=>e.id===fora),'B recebeu o exercício tirado em A');
     await new Promise(r=>setTimeout(r,5));
-    const seedP2=Object.fromEntries(B.localStorage._map); seedP2[ns+'_prog_v1']=JSON.stringify({academia:{A:[{id:'a_1',n:'Editado B'}]}});
-    const BP=await load(app, seedP2, {fetch:worker, idb:new Map()}); await BP._tick(150); BP.saveK('prog'); await BP.sincronizarNuvem('volta'); await BP._tick(60);
+    B.progDevolver('A',fora); await B.sincronizarNuvem('volta'); await B._tick(60);
     await AP.sincronizarNuvem('volta'); await AP._tick(60);
-    ok(AP._ls('prog').academia.A[0].n==='Editado B','edição mais nova do programa venceu em A');
+    ok(AP.dayEx('A').some(e=>e.id===fora),'edição mais nova do programa venceu em A');
   }
 }
 (async()=>{ await cenario('his'); await cenario('hers'); console.log(`\n${n-fails}/${n} ok`+(fails?`, ${fails} FALHAS`:'')); process.exit(fails?1:0); })().catch(e=>{ console.error('FATAL',e); process.exit(1); });

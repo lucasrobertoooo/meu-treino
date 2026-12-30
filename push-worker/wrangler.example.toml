@@ -10,11 +10,19 @@ compatibility_date = "2024-09-23"
 binding = "KV"
 id = "PREENCHER_DEPOIS_DO_wrangler_kv_namespace_create"
 
+[[durable_objects.bindings]]
+name = "DESCANSO"
+class_name = "Descanso"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Descanso"]   # SQLite: o unico tipo que o plano gratis aceita
+
 [triggers]
-crons = ["* * * * *"]   # a cada 1 minuto
+crons = []   # vazio de proposito: remove o cron que estava no ar (apagar a linha deixaria ele rodando)
 
 # Secrets esperados (set via `wrangler secret put NOME`):
-#   VAPID_SUBJECT       — ex: "mailto:lucas.roberto.arrais@gmail.com"
+#   VAPID_SUBJECT       — ex: "mailto:voce@exemplo.com"
 #   VAPID_PUBLIC_KEY    — saída de `npx web-push generate-vapid-keys`
 #   VAPID_PRIVATE_KEY   — saída de `npx web-push generate-vapid-keys`
 #   SHARED_TOKEN        — `openssl rand -hex 32`

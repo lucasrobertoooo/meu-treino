@@ -81,7 +81,7 @@ async function cenario(app){
   const mAntes=M.suggestNext(idk, M.dayEx(dia)[alvo]);
   M.planAbrir(dia,alvo); M.planSetEsc('hoje'); M.planFazerAgora();
   const mDep=M.suggestNext(idk, M.dayEx(dia)[0]);
-  ok(mAntes.reps===meio+1 && mDep.reps===rk.max && mDep.kg===mAntes.kg,'mid-faixa adiantado: mira o topo, MESMA carga', {mAntes, mDep});
+  ok(mAntes.reps===meio+1 && mDep.reps===Math.min(rk.max,meio+2) && mDep.kg===mAntes.kg,'mid-faixa adiantado: uma rep a mais, MESMA carga', {mAntes, mDep});
 
   // ---- carimbo antigo (sem fv) é descartado
   ok(w0.fadigaDaSessao({date:D(3), f:99}, idk)===w0.fadigaPadrao(idk),'carimbo sem versão é descartado (fórmula velha)');

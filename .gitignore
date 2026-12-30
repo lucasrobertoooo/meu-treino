@@ -3,3 +3,7 @@ SECRETS.local.md
 *.secrets.md
 
 node_modules/
+
+# dados pessoais: ficam só no Mac
+backups/
+DAY1_FEEDBACK.md

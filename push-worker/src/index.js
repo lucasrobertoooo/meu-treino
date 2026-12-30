@@ -5,7 +5,48 @@
 
 const ALLOWED_ORIGIN = 'https://lucasrobertoooo.github.io';
 
-const SNAP_MAX = 5;   // quantos snapshots de backup o worker guarda
+const SNAP_MAX = 5;      // ultimas copias, sempre
+const SNAP_DIAS = 14;    // mais a ultima copia de cada um dos 14 dias mais recentes com envio
+const SNAP_SEMANAS = 12; // mais a ultima copia de cada uma das 12 semanas mais recentes com envio
+const FUSO_MS = 3 * 3600 * 1000;   // o dia vira a meia-noite de Brasilia
+
+/* Quantos registros cada parte do backup tem: vai no indice, pro app mostrar e escolher a copia
+   sem baixar o corpo, e pra segurar a copia anterior a uma queda brusca. */
+function contar(o) {
+  const n = {};
+  for (const k of ['logs', 'freelog']) if (o[k] && typeof o[k] === 'object') n[k] = Object.values(o[k]).reduce((t, a) => t + (Array.isArray(a) ? a.length : 0), 0);
+  for (const k of ['bw', 'measures', 'photometa', 'fotos']) if (Array.isArray(o[k])) n[k] = o[k].length;
+  for (const k of ['sleep', 'protein', 'suppl', 'cardio']) if (o[k] && typeof o[k] === 'object') n[k] = Object.keys(o[k]).length;
+  if (o.session && Array.isArray(o.session.history)) n.hist = o.session.history.length;
+  return n;
+}
+function encolheu(antes, agora) {
+  return !!antes && Object.keys(antes).some((k) => (antes[k] > 0 && !agora[k]) || (antes[k] - (agora[k] || 0) > 5 && (agora[k] || 0) < antes[k] * 0.7));
+}
+/* Indice sumido ou ilegivel: remonta pela lista de corpos. Antes, o envio seguinte tratava todas as
+   outras copias como orfas e apagava. Se nao der pra listar, falha o envio em vez de recomecar do zero. */
+async function lerIndice(env, ns) {
+  const t = await env.KV.get(`bk:${ns}:index`);
+  try { const v = JSON.parse(t); if (Array.isArray(v)) return v; } catch (e) { /* remonta */ }
+  const idx = []; let cursor;
+  do {
+    const l = await env.KV.list({ prefix: `bk:${ns}:`, ...(cursor ? { cursor } : {}) });
+    for (const k of l.keys) { const id = k.name.slice(`bk:${ns}:`.length), at = parseInt(id, 10); if (id !== 'index' && Number.isFinite(at)) idx.push({ id, at, bytes: 0 }); }
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return idx.sort((a, b) => b.at - a.at);
+}
+/* Quais copias ficam. Recebe da mais nova pra mais velha. Copia marcada `q` (a ultima antes de
+   uma queda brusca) fica 90 dias, no maximo 3. */
+function manter(idx, fotos, agora) {
+  const ok = new Set(idx.slice(0, SNAP_MAX).map((v) => v.id));
+  if (fotos) return idx.filter((v) => ok.has(v.id));   // fotos: ate 20 MB cada, so as ultimas
+  const porBalde = (f, max) => { const b = new Set(); for (const v of idx) { const c = f(v.at); if (b.has(c)) continue; if (b.size >= max) break; b.add(c); ok.add(v.id); } };
+  porBalde((t) => Math.floor((t - FUSO_MS) / 86400000), SNAP_DIAS);
+  porBalde((t) => Math.floor(((t - FUSO_MS) / 86400000 + 3) / 7), SNAP_SEMANAS);
+  idx.filter((v) => v.q && agora - v.q < 90 * 86400000).slice(0, 3).forEach((v) => ok.add(v.id));
+  return idx.filter((v) => ok.has(v.id));
+}
 
 /* Os dois apps (dele e dela) podem apontar pro MESMO worker — e ai compartilhariam o
    SHARED_TOKEN, entao separar por token nao resolveria. A separacao e por app, mandado
@@ -22,17 +63,31 @@ function nsApp(url) {
 function cors(extra = {}) {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
-    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',   // o backup usa PUT: sem ele aqui o navegador barra o envio
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '600',   // sem isto o navegador pergunta a permissao antes de cada pedido
     'Vary': 'Origin',
     ...extra,
   };
 }
 
-function unauthorized(env, req) {
-  const got = req.headers.get('Authorization');
-  return got !== `Bearer ${env.SHARED_TOKEN}`;
+/* Uma senha por app (TOKEN_MEUTREINO, TOKEN_TREINOELA). SHARED_TOKEN segue valendo pros dois até
+   ser apagado, pra ninguém ficar de fora na troca. Devolve o app dono da senha, '*' ou null. */
+async function igual(a, b) {
+  const h = async (x) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)));
+  const [x, y] = [await h(a), await h(b)]; let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
 }
+async function donoDaSenha(env, req) {
+  const got = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  if (!got) return null;
+  let dono = null;
+  for (const [nome, app] of [['TOKEN_MEUTREINO', 'meutreino'], ['TOKEN_TREINOELA', 'treinoela'], ['SHARED_TOKEN', '*']])
+    if (env[nome] && await igual(got, env[nome])) dono = dono || app;
+  return dono;
+}
+const podeNs = (dono, ns) => dono === '*' || ns === dono || ns === dono + '_fotos';
 
 // ============ Base64url helpers ============
 function b64urlEncode(bytes) {
@@ -108,23 +163,12 @@ async function makeVapidJWT(env, audience) {
 
 // ============ Send push ============
 // Tickle-only push (sem payload). O Service Worker do app trata título/body fixo.
-/* Ate esse horizonte o /schedule espera e dispara no segundo certo (descanso curto).
-   Acima disso fica so com o cron, que basta para alarme distante. */
-const PRECISO_MS = 4 * 60 * 1000;
-
 async function sendPushOne(env, subscription) {
   const audience = new URL(subscription.endpoint).origin;
-  const { jwt, sigLen, claims } = await makeVapidJWT(env, audience);
+  const { jwt } = await makeVapidJWT(env, audience);
   const pubKey = cleanSecret(env.VAPID_PUBLIC_KEY);
 
-  console.log('Push attempt:', JSON.stringify({
-    endpoint_origin: audience,
-    endpoint_path: new URL(subscription.endpoint).pathname.slice(0, 40) + '...',
-    sub_claim: cleanSecret(env.VAPID_SUBJECT),
-    sig_len: sigLen,        // P-256 deve dar 64
-    pub_key_len: pubKey.length, // base64url esperado: 87
-    claims,
-  }));
+
 
   const res = await fetch(subscription.endpoint, {
     method: 'POST',
@@ -132,6 +176,7 @@ async function sendPushOne(env, subscription) {
       'Authorization': `vapid t=${jwt}, k=${pubKey}`,
       'TTL': '60',
       'Urgency': 'high',
+      'Topic': 'descanso',   // aparelho sem sinal: o servico de push guarda so o ultimo
     },
   });
 
@@ -140,7 +185,6 @@ async function sendPushOne(env, subscription) {
     console.log('Push REJECTED:', JSON.stringify({
       status: res.status,
       body: body.slice(0, 500),
-      response_headers: Object.fromEntries(res.headers.entries()),
     }));
     const err = new Error(`Push ${res.status}: ${body.slice(0, 200)}`);
     err.status = res.status;
@@ -161,14 +205,18 @@ export default {
       return Response.json({ publicKey: env.VAPID_PUBLIC_KEY }, { headers: cors() });
     }
 
-    if (unauthorized(env, req)) {
+    const dono = await donoDaSenha(env, req);
+    if (url.pathname === '/backup' && dono && nsApp(url) && !podeNs(dono, nsApp(url))) {
+      return new Response('Forbidden', { status: 403, headers: cors() });
+    }
+    if (!dono) {
       return new Response('Unauthorized', { status: 401, headers: cors() });
     }
 
     try {
       if (url.pathname === '/subscribe' && req.method === 'POST') {
         const { subscription } = await req.json();
-        if (!subscription?.endpoint) {
+        if (!subscription?.endpoint || !/^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//.test(subscription.endpoint)) {
           return new Response('Invalid subscription', { status: 400, headers: cors() });
         }
         const hash = await hashEndpoint(subscription.endpoint);
@@ -176,54 +224,16 @@ export default {
         return Response.json({ hash }, { headers: cors() });
       }
 
-      if (url.pathname === '/schedule' && req.method === 'POST') {
-        const { hash, fireAt } = await req.json();
-        if (!hash || !fireAt) {
+      /* Descanso: um objeto por aparelho, um alarme por objeto. Agendar troca, cancelar apaga. */
+      if ((url.pathname === '/schedule' || url.pathname === '/cancel') && req.method === 'POST') {
+        const { hash, fireAt, seq } = await req.json();
+        const quer = url.pathname === '/schedule' ? Number(fireAt) : 0;
+        if (!/^[0-9a-f]{16}$/.test(String(hash)) || !Number.isFinite(quer) || (url.pathname === '/schedule' && quer <= 0)) {
           return new Response('Missing params', { status: 400, headers: cors() });
         }
-        const id = crypto.randomUUID();
-        const ttl = Math.max(120, Math.floor((fireAt - Date.now()) / 1000) + 300);
-        const key = `pending:${fireAt}:${hash}:${id}`;
-        await env.KV.put(key, JSON.stringify({ hash }), { expirationTtl: ttl });
-        /* O cron so roda de minuto em minuto: sozinho ele entrega um descanso de 90s com
-           ~30s de atraso medio, o que torna o aviso inutil. Pra alarme curto o proprio
-           /schedule espera o tempo exato em waitUntil e dispara na hora; o cron continua
-           como rede de seguranca (se a instancia morrer, a chave sobra e ele pega depois).
-           Quem disparar primeiro apaga a chave, entao nao ha envio duplicado. */
-        const delta = fireAt - Date.now();
-        if (delta > 0 && delta <= PRECISO_MS) {
-          ctx.waitUntil((async () => {
-            await new Promise((r) => setTimeout(r, delta));
-            const ainda = await env.KV.get(key, 'json');
-            if (!ainda) return;                       // cron ja entregou
-            await env.KV.delete(key);                 // trava antes de enviar
-            const sub = await env.KV.get(`sub:${hash}`, 'json');
-            if (!sub) return;
-            try { await sendPushOne(env, sub); }
-            catch (e) {
-              console.error('push preciso falhou:', e.message);
-              if (e.status === 404 || e.status === 410) await env.KV.delete(`sub:${hash}`);
-            }
-          })());
-        }
-        return Response.json({ id, willFireAt: fireAt, preciso: delta > 0 && delta <= PRECISO_MS }, { headers: cors() });
-      }
-
-      if (url.pathname === '/cancel' && req.method === 'POST') {
-        const { hash } = await req.json();
-        if (!hash) return new Response('Missing hash', { status: 400, headers: cors() });
-        let cursor, deleted = 0;
-        do {
-          const list = await env.KV.list({ prefix: 'pending:', cursor });
-          for (const k of list.keys) {
-            if (k.name.includes(`:${hash}:`)) {
-              await env.KV.delete(k.name);
-              deleted++;
-            }
-          }
-          cursor = list.cursor;
-        } while (cursor);
-        return Response.json({ ok: true, deleted }, { headers: cors() });
+        const obj = env.DESCANSO.get(env.DESCANSO.idFromName(hash));
+        const r = await obj.fetch('https://descanso/', { method: 'POST', body: JSON.stringify({ hash, fireAt: quer, seq }) });
+        return new Response(await r.text(), { status: r.status, headers: { ...cors(), 'Content-Type': 'application/json' } });
       }
 
       /* ===== BACKUP NA NUVEM =====
@@ -253,17 +263,19 @@ export default {
         }
         const ns = nsApp(url);
         const now = Date.now();
-        const idx = JSON.parse((await env.KV.get(`bk:${ns}:index`)) || '[]');
+        const idx = await lerIndice(env, ns);
         /* Sufixo aleatorio: com id = Date.now() puro, dois envios no MESMO milissegundo
            recebiam o mesmo id, e a rotacao apagava o corpo de um snapshot que o indice
            ainda listava — indice com 5 entradas e zero arquivos. Pego testando. */
         const id = `${now}-${Math.random().toString(36).slice(2, 8)}`;
         await env.KV.put(`bk:${ns}:${id}`, body);
-        idx.unshift({ id, at: now, bytes: body.length });
-        const novo = idx.slice(0, SNAP_MAX);
+        const n = contar(parsed), topo = idx[0];
+        if (topo && encolheu(topo.n, n) && !idx.some((v) => v.q && now - v.q < 86400000)) topo.q = now;
+        idx.unshift({ id, at: now, bytes: body.length, n });
+        const novo = manter(idx, ns.endsWith('_fotos'), now);
         /* So apaga id que NAO ficou na lista mantida: guarda contra id repetido. */
         const mantidos = new Set(novo.map((v) => v.id));
-        for (const v of idx.slice(SNAP_MAX)) {
+        for (const v of idx) {
           if (!mantidos.has(v.id)) await env.KV.delete(`bk:${ns}:${v.id}`);
         }
         await env.KV.put(`bk:${ns}:index`, JSON.stringify(novo));
@@ -274,7 +286,9 @@ export default {
            guarda a varredura virava o proprio bug — sob 8 PUT simultaneos cada uma apagava o
            corpo que a outra tinha acabado de gravar, e sobrava indice cheio com zero
            arquivos. Escrita concorrente acontece em milissegundos; 1 hora nunca a alcanca. */
-        try {
+        /* list e a cota mais curta do plano gratis: varre so no primeiro envio do dia. */
+        const dia = (t) => Math.floor((t - FUSO_MS) / 86400000);
+        if (!topo || dia(topo.at) !== dia(now)) try {
           const UMA_HORA = 3600 * 1000;
           const agora = Date.now();
           const listadas = await env.KV.list({ prefix: `bk:${ns}:` });
@@ -289,12 +303,28 @@ export default {
         return Response.json({ ok: true, id, app: ns, guardados: novo.length }, { headers: cors() });
       }
 
+      if (url.pathname === '/backup' && req.method === 'DELETE') {
+        const ns = nsApp(url), manter = url.searchParams.get('manter');
+        if (ns === null) return new Response('Invalid app namespace', { status: 400, headers: cors() });
+        const idx = JSON.parse((await env.KV.get(`bk:${ns}:index`)) || '[]').filter((v) => v.id === manter);
+        if (manter && !idx.length) return new Response('Not Found', { status: 404, headers: cors() });
+        await env.KV.put(`bk:${ns}:index`, JSON.stringify(idx));
+        let cursor, apagados = 0;
+        do {
+          const l = await env.KV.list({ prefix: `bk:${ns}:`, cursor });
+          for (const k of l.keys) if (k.name !== `bk:${ns}:index` && k.name !== `bk:${ns}:${manter}`) { await env.KV.delete(k.name); apagados++; }
+          cursor = l.list_complete === false ? l.cursor : null;
+        } while (cursor);
+        return Response.json({ ok: true, apagados }, { headers: cors() });
+      }
+
       if (url.pathname === '/backup' && req.method === 'GET') {
         if (nsApp(url) === null) return new Response('Invalid app namespace', { status: 400, headers: cors() });
         const ns = nsApp(url);
         const id = url.searchParams.get('id');
         if (!id) {
-          const idx = JSON.parse((await env.KV.get(`bk:${ns}:index`)) || '[]');
+          /* fotos sem indice = caso comum de quem nao tem foto: nao gasta list a cada abertura (o proximo PUT remonta) */
+          const idx = ns.endsWith('_fotos') ? JSON.parse((await env.KV.get(`bk:${ns}:index`)) || '[]') : await lerIndice(env, ns);
           return Response.json({ app: ns, snapshots: idx }, { headers: cors() });
         }
         const body = await env.KV.get(`bk:${ns}:${id}`);
@@ -316,41 +346,47 @@ export default {
       return new Response(`Error: ${e.message}`, { status: 500, headers: cors() });
     }
   },
-
-  async scheduled(event, env, ctx) {
-    const now = Date.now();
-    let cursor, fired = 0, deleted = 0;
-    do {
-      const list = await env.KV.list({ prefix: 'pending:', cursor });
-      for (const k of list.keys) {
-        const parts = k.name.split(':');
-        const fireAt = parseInt(parts[1]);
-        if (fireAt <= now) {
-          const data = await env.KV.get(k.name, 'json');
-          /* Apaga ANTES de enviar (mesmo protocolo do disparo preciso em /schedule):
-             a chave e a trava, entao os dois caminhos nunca enviam o mesmo alarme.
-             Se ainda escapar, o `tag` do service worker substitui a notificacao
-             em vez de empilhar — o pior caso e visualmente inofensivo. */
-          await env.KV.delete(k.name);
-          deleted++;
-          if (data?.hash) {
-            const sub = await env.KV.get(`sub:${data.hash}`, 'json');
-            if (sub) {
-              try {
-                await sendPushOne(env, sub);
-                fired++;
-              } catch (e) {
-                console.error('push send fail:', e.message);
-                if (e.status === 404 || e.status === 410) {
-                  await env.KV.delete(`sub:${data.hash}`);
-                }
-              }
-            }
-          }
-        }
-      }
-      cursor = list.cursor;
-    } while (cursor);
-    console.log(`cron tick: fired=${fired} cleared=${deleted}`);
-  },
 };
+
+/* O descanso de UM aparelho. Substitui o KV + cron: o cron so passava de minuto em minuto (aviso
+   ate 60 s atrasado) e gastava 1.440 list() por dia, acima dos 1.000 do plano gratis. */
+const TARDE_MS = 45 * 1000;   // aviso mais velho que isso so atrapalha
+
+export class Descanso {
+  constructor(state, env) { this.s = state.storage; this.env = env; }
+
+  async fetch(req) {
+    const { hash, fireAt, seq } = await req.json();
+    const a = (await this.s.get('a')) || { seq: 0, fireAt: 0 };
+    // app antigo nao manda seq: vale a ordem de chegada
+    const n = Number(seq) > 0 ? Number(seq) : Math.max(Date.now(), a.seq + 1);
+    const novo = n > a.seq;
+    if (novo) {
+      const vale = fireAt > Date.now() - TARDE_MS ? fireAt : 0;
+      await this.s.put('a', { seq: n, fireAt: vale, hash, tent: 0 });
+      if (vale) await this.s.setAlarm(Math.max(vale, Date.now())); else await this.s.deleteAlarm();
+    }
+    const sub = fireAt ? !!(await this.env.KV.get(`sub:${hash}`)) : undefined;
+    return Response.json({ v: 3, novo, willFireAt: novo ? fireAt : a.fireAt, assinatura: sub });
+  }
+
+  async alarm() {
+    const a = await this.s.get('a');
+    if (!a || !a.fireAt) return;
+    if (Date.now() < a.fireAt - 500) { await this.s.setAlarm(a.fireAt); return; }
+    const tarde = Date.now() - a.fireAt > TARDE_MS;
+    const sub = tarde ? null : await this.env.KV.get(`sub:${a.hash}`, 'json');   // antes de apagar: se falhar, a plataforma repete o alarme e o aviso ainda sai
+    if ((await this.s.get('a')).seq !== a.seq) return;   // durante a leitura chegou outro descanso ou um cancelamento
+    await this.s.put('a', { ...a, fireAt: 0 });   // apaga antes de enviar: repeticao do alarme nao vira segundo aviso
+    if (!sub) return;
+    try { await sendPushOne(this.env, sub); }
+    catch (e) {
+      console.error('push falhou:', e.message);
+      if (e.status === 404 || e.status === 410) { await this.env.KV.delete(`sub:${a.hash}`); return; }
+      const agora = await this.s.get('a');
+      if (agora.seq !== a.seq || a.tent >= 3) return;   // ja existe outro descanso
+      await this.s.put('a', { ...a, tent: a.tent + 1 });
+      await this.s.setAlarm(Date.now() + 2000);
+    }
+  }
+}

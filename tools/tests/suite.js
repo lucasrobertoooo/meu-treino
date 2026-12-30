@@ -20,7 +20,7 @@ async function telas(app){
   }
   const mais=w.document.body.innerHTML;
   ok(mais.includes('Timer nativo do iPhone'),'Mais tem seção do Timer nativo do iPhone');
-  ok(mais.includes('Sincroniza sozinho entre aparelhos') || mais.includes('Configure o Worker'),'Mais tem a seção de nuvem (texto novo)');
+  ok(mais.includes('Nuvem e backup') && mais.includes('Ligar a nuvem'),'Mais tem a seção de nuvem (texto novo)');
   ok(mais.includes('navegador') || mais.includes('Navegador'),'Mais tem o botão de abrir no navegador');
   ok(!!w.document.getElementById('shortcutLink'),'overlay tem o link do Atalho');
   ok(typeof w.maybeInvokeShortcutTimer==='function' && typeof w.updateShortcutLink==='function' && typeof w.toggleShortcutTimer==='function' && typeof w.setShortcutName==='function','stack do timer iOS presente');
@@ -55,7 +55,8 @@ async function timerNoToggle(app){
     await w._tick(30);
     const inp=w.document.querySelector('input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"]');
     if(inp) inp.value='20';
-    if(app==='his') w.toggleDone('a_1',0,el); else w.toggleDone('A',0,0,el);
+    const rp=w.document.querySelector('input[data-f="reps"]'); if(rp) rp.value='10';
+    w.toggleDone(w.exId('A',0),0,el);
   }catch(e){ threw=String(e&&e.stack||e); }
   await w._tick(50);
   ok(!threw,'toggleDone não lança', threw);
@@ -75,7 +76,7 @@ async function syncBasico(app){
   ok(worker.puts.filter(p=>p.ns===ns).length===1 && worker.puts.filter(p=>p.ns===ns+'_fotos').length===1,'subiu dados + fotos', worker.puts);
   const idbB=new Map();
   const B=await load(app, {}, {fetch:worker, idb:idbB}); await B._tick(120);
-  B.setWorkerUrl("https://w.test"); B.setWorkerToken("tok"); await B._tick(1600);
+  B._ligar(); await B._tick(1600);
   ok(B._ls('logs') && B._ls('logs').a_1 && B._ls('logs').a_1.length===1,'aparelho novo puxou os logs ao configurar o Worker');
   ok(idbB.get('p1')==='data:image/jpeg;base64,X' && (B._ls('photometa')||[]).some(m=>m.id==='p1'),'aparelho novo puxou a foto');
   ok(B._errors.length===0 && A2._errors.length===0,'sem erro global', B._errors[0]||A2._errors[0]);

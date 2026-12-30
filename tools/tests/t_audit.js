@@ -32,7 +32,7 @@ async function cenario(app){
     B.planGravarOrdem(d, ids, 'hoje');
     B.closeTimer && B.closeTimer(); await B._tick(20);
     const el=B.document.createElement('div');
-    try{ if(app==='his') B.toggleDone(B.exId(d,0),0,el); else B.toggleDone(d,0,0,el); }catch(e){ ok(false,'toggleDone no cardio lançou', String(e).slice(0,80)); }
+    try{ B.toggleDone(B.exId(d,0),0,el); }catch(e){ ok(false,'toggleDone no cardio lançou', String(e).slice(0,80)); }
     await B._tick(60);
     const ov=B.document.getElementById('overlay');
     ok(ov && ov.classList.contains('hidden'),'cardio marcado NÃO abre timer de descanso');
