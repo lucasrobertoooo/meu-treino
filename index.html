@@ -2116,7 +2116,7 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ 
 </script>
 <script>
 /* ============ VERSÃO (visível na aba Mais pra confirmar deploy) ============ */
-const APP_VERSION = '2026-12-30.01';
+const APP_VERSION = '2026-12-30.02';
 
 /* ============ ÍCONES (Lucide, inline) ============ */
 const I = {
@@ -5012,24 +5012,8 @@ function jsonEnxuto(o){
   const s=JSON.stringify(o); if(typeof TextDecoder==='undefined' || !/[^\x00-\xff]/.test(s)) return s;
   return new TextDecoder().decode(new TextEncoder().encode(s.replace(/[^\x00-\x7f]/g, c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))));
 }
-/* Devolve true quando avisou: o lembrete de backup usa o mesmo aviso e o apagava 1,5 s depois. */
 async function checkStorageQuota(){
   const u=usoLocal(true); if(u>.8) showToast(`Espaço para registros ${Math.round(u*100)}% cheio. Veja na aba Mais`, 'warn', 5000);
-}
-function checkBackupReminder(){
-  if(emTreino()) return;   // no meio do treino não é hora; a próxima abertura avisa
-  // Lembrete semanal de backup (C-1): nag se passou >7d desde o último export
-  if(!ST.logs || !Object.keys(ST.logs).length) return; // sem dados, não nag
-  const last=ST.meta && ST.meta.lastBackupAt;
-  if(!last){
-    // Nunca fez backup — só nag se já tem dados acumulados
-    showToast(`Faça o 1º backup (Mais → Exportar)`, 'info', 4500);
-    return;
-  }
-  const days=Math.floor((Date.now()-last)/86400000);
-  if(days>=7){
-    showToast(`Último backup há ${days} dias — exporta novo`, 'warn', 4500);
-  }
 }
 function today(){ return localISO(); }
 function dateAdd(iso, days){ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+days); return localISO(d); }
@@ -7705,7 +7689,7 @@ function renderHoje(){
   const dayNames=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
   const monthNames=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 
-  let h=`<div class="day-header">
+  let h=`<div id="nuvemAl">${nuvemAlertaHtml()}</div>`+`<div class="day-header">
     <div class="greet">${dayNames[date.getDay()]}</div>
     <div class="date">${date.getDate()} ${monthNames[date.getMonth()]} · ${weekN>0?weekN+' sem seguidas':streak+' dias seguidos'}</div>
   </div>`;
@@ -7894,6 +7878,7 @@ function renderHoje(){
     ${cardioResumo()?`<p id="cardioResumo" style="font-size:13px;color:var(--ink2);margin:10px 0 0;line-height:1.45">${cardioResumo()}</p>`:''}
   </div>`;
 
+  h+=`<div id="nuvemLi">${nuvemLinhaHtml()}</div>`;
   app.innerHTML=h; pintaComida(); devolveRascunho();
 }
 
@@ -8813,9 +8798,28 @@ function saude(){
   { const u=usoLocal(), p=Math.max(1,Math.round(u*100)); o.push({k:'espaco',l:'Espaço',v:p+'% usado',n:u>.95?2:u>.8?1:0,t:u>.8?'O espaço para registros está quase cheio.':''}); }
   return o;
 }
+function nuvemBotao(){
+  const e=String(_nuvemErro||'');
+  return !nuvemPronta()?(ST.meta&&ST.meta.nuvemPausada?['Religar','religarNuvem()']:['Ligar',"abrirDobra('conexao')"]):/413/.test(e)?['Exportar',"abrirDobra('arquivo')"]:/HTTP 4/.test(e)?['Conferir',"abrirDobra('conexao')"]:['Tentar de novo','enviarNuvem()'];
+}
+/* Aba Hoje: em dia, só uma linha discreta no fim. Aviso, só quando a pessoa precisa agir; ninguém pede para exportar. */
+const _DEPOIS_KEY=LS.meta.replace('_meta_','_nuvemdepois_');
+function nuvemDepois(){ try{ localStorage.setItem(_DEPOIS_KEY,Date.now()); }catch(e){} pintarSaude(); }
+function nuvemAlertaHtml(){
+  if(!Object.keys(ST.logs||{}).length) return '';
+  const s=saude().find(x=>x.k==='nuvem'), b=nuvemBotao();
+  if(nuvemPronta()) return s.n===2||(s.n&&_nuvemErro)?`<div class="infocard"><p><b>${s.t}</b> O que você anota continua neste aparelho.</p><div class="tools"><button onclick="${b[1]}">${b[0]}</button></div></div>`:'';
+  let d=0; try{ d=+localStorage.getItem(_DEPOIS_KEY)||0; }catch(e){}
+  if(Math.abs(Date.now()-d)<30*86400000) return '';
+  return `<div class="infocard"><p><b>Seu histórico está só neste aparelho.</b> Ligue uma vez e o app guarda tudo sozinho.</p><div class="tools"><button onclick="${b[1]}">${b[0]} backup automático</button><button onclick="nuvemDepois()">Agora não</button></div></div>`;
+}
+function nuvemLinhaHtml(){
+  const at=+(ST.meta&&ST.meta.nuvemAt)||0; if(!nuvemPronta()||!at||nuvemAlertaHtml()) return '';
+  return `<p style="text-align:center;font-size:12px;color:var(--faint);margin:14px 0 4px">Guardado ${haQuanto(at)}</p>`;
+}
 function saudeHtml(){
   const s=saude(), pior=s.slice().sort((a,b)=>b.n-a.n)[0], ruins=s.filter(x=>x.n);
-  const bt={nuvem:nuvemPronta()?(/413/.test(String(_nuvemErro||''))?['Exportar',"abrirDobra('arquivo')"]:/HTTP 4/.test(String(_nuvemErro||''))?['Conferir',"abrirDobra('conexao')"]:['Tentar de novo','enviarNuvem()']):['Ligar',"abrirDobra('conexao')"], aviso:['Ver',"abrirDobra('aviso')"], versao:['Atualizar','atualizarAgora()'], espaco:['Exportar','exportData()']}[pior.k];
+  const bt={nuvem:nuvemBotao(), aviso:['Ver',"abrirDobra('aviso')"], versao:['Atualizar','atualizarAgora()'], espaco:['Exportar','exportData()']}[pior.k];
   return `<div class="sd-l n${pior.n}"><b>${pior.n?pior.t:'Tudo certo'}</b>${pior.n?`<button onclick="${bt[1]}">${bt[0]}</button>`:''}</div>
     <div class="sd-g">${s.map(x=>`<div class="n${x.n}"><i></i>${x.l}<span>${x.v}</span></div>`).join('')}</div>
     ${ruins.length>1?`<p>${ruins.filter(x=>x!==pior).map(x=>x.t).join(' ')}</p>`:''}`;
@@ -8825,6 +8829,7 @@ function saudeHtml(){
 function pintarSaude(){
   try{ const a=document.getElementById('saude'); if(a) a.innerHTML=saudeHtml();
     const b=document.getElementById('nuvemSt'); if(b) b.innerHTML=nuvemEstadoHtml();
+    const c=document.getElementById('nuvemAl'), l=document.getElementById('nuvemLi'); if(c) c.innerHTML=nuvemAlertaHtml(); if(l) l.innerHTML=nuvemLinhaHtml();
     const nav=document.querySelector('nav button[data-tab="mais"]'); if(nav) nav.classList.toggle('alerta', saude().some(x=>x.n===2)); }catch(e){}
 }
 function abrirDobra(k){ maisAberto.add(k); if(tab!=='mais') setTab('mais'); else renderMais(); const e=document.getElementById('d-'+k); if(e&&e.scrollIntoView) e.scrollIntoView({block:'start'}); }
@@ -8949,6 +8954,7 @@ function renderMais(){
   const M=ST.meta||(ST.meta={}); sub.textContent='Estado, backup, avisos e metas';
   const campoMeta=k=>`<div class="ilog meta"><label class="lb" for="m_${k}">${METAS[k].l}</label><input id="m_${k}" inputmode="numeric" placeholder="${METAS[k].pad}" value="${esc(M[k]||'')}" oninput="metaDigita('${k}',this)" onchange="metaDigita('${k}',this);metaGrava('${k}',this)"><span class="u">${METAS[k].u}</span></div>`;
   const conexao=`<p>Um só servidor guarda as cópias e manda o aviso do descanso.</p>
+    ${nuvemPronta()?'':'<div class="tools"><button onclick="ligarPorCodigo()">Colar o código</button></div><p>Ou preencha uma vez:</p>'}
     <div class="cx"><label for="cxUrl">Endereço do servidor</label><input id="cxUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…workers.dev" value="${esc(M.workerUrl||'')}"></div>
     <div class="cx"><label for="cxSenha">Senha</label><input id="cxSenha" type="password" autocomplete="off" placeholder="${M.workerToken?'já guardada neste aparelho':'cole aqui'}"></div>
     <div class="tools"><button onclick="salvarConexao()">Testar e salvar</button>${nuvemPronta()?'<button onclick="desligarNuvem()">Desligar</button><button onclick="apagarNuvemToda()">Apagar a nuvem</button>':M.nuvemPausada?'<button onclick="religarNuvem()">Religar</button>':''}</div><p id="cxDiz"></p>`;
@@ -9852,7 +9858,17 @@ function importarArquivo(input){ const f=input.files&&input.files[0]; if(!f) ret
    perder o celular é perder o acesso às cópias. */
 function codigoRecuperacao(){ return btoa(JSON.stringify([ST.meta.workerUrl,ST.meta.workerToken])); }
 function copiarCodigo(){ const c=codigoRecuperacao(); try{ navigator.clipboard.writeText(c).then(()=>showToast('Código copiado. Guarde no app Senhas','ok',4000)); }catch(e){ prompt('Guarde este código no app Senhas:',c); } }
-function usarCodigo(){ const c=prompt('Cole o código de recuperação:',''); if(!c) return; let u,s; try{ [u,s]=JSON.parse(atob(c.trim())); u=enderecoLimpo(u); if(!u||!s||typeof s!=='string') throw 0; }catch(e){ showToast('Esse código não confere','warn',3000); return; }
+function pedirCodigo(){
+  const c=prompt('Cole o código da nuvem:',''); if(!c) return null;
+  try{ let [u,s]=JSON.parse(atob(c.trim())); u=enderecoLimpo(u); if(u&&s&&typeof s==='string') return [u,s]; }catch(e){}
+  showToast('Esse código não confere','warn',3000); return null;
+}
+/* Celular com histórico: passa pelo mesmo teste do formulário, que não troca uma ligação boa por uma ruim. */
+function ligarPorCodigo(){
+  const c=pedirCodigo(), u=document.getElementById('cxUrl'), s=document.getElementById('cxSenha'); if(!c||!u||!s) return false;
+  u.value=c[0]; s.value=c[1]; return salvarConexao();
+}
+function usarCodigo(){ const c=pedirCodigo(); if(!c) return; const [u,s]=c;
   ST.meta.workerUrl=u; ST.meta.workerToken=s; saveK('meta',true); showToast('Buscando seu histórico…','info',3000); render(); sincronizarNuvem('config').then(ok=>{ if(!ok) showToast('Não consegui buscar: '+erroNuvemClaro(_nuvemErro)+'. Tento de novo sozinho.','warn',4500); render(); }); }
 function cardVazio(){ return (Object.keys(ST.logs||{}).length||nuvemPronta())?'':`<div class="infocard" id="appvazio"><p><b>Já treinava com este app?</b> Este aparelho está sem histórico. Dá pra trazer tudo de volta.</p><div class="tools"><button onclick="usarCodigo()">Tenho o código</button><label class="btn-like">Tenho o arquivo<input type="file" accept="application/json,.json" style="display:none" onchange="importarArquivo(this)"></label></div></div>`; }
 /* Aba que quebra mostra o próprio erro e deixa o backup à mão, em vez de tela parada. */
@@ -10625,11 +10641,9 @@ async function boot(){
   // 2b. Migra fotos antigas (base64 no localStorage) pro IndexedDB, não-destrutivo
   try{ await migratePhotosToIDB(); }catch(e){ console.error('[migração fotos]', e); }
   // 3. Aviso de quota se >80%
-  const _cheio=await checkStorageQuota();
+  await checkStorageQuota();
   // 4. Banner A2HS se não estiver em modo standalone
   maybeShowA2HSBanner();
-  // 5. Backup reminder semanal (delay 1.5s pra não competir com outros toasts no boot)
-  if(!_cheio) setTimeout(checkBackupReminder, 1500);
   setTimeout(()=>{ try{ sincronizarNuvem('boot'); }catch(e){} }, 4000);   // puxa do outro aparelho e envia o que mudou   // backup automático, em segundo plano
 }
 migrateLogsStableId();   // chaves posicionais viram id estável (uma vez)

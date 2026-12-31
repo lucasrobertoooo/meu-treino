@@ -145,11 +145,6 @@
    "dele": "2fba3396df",
    "dela": "f0e8058259"
   },
-  "renderMais": {
-   "motivo": "plano: textos e cartões de cada app",
-   "dele": "eb0f261fde",
-   "dela": "0196e660a5"
-  },
   "_fotoGet": {
    "motivo": "armazenamento: banco de fotos com nome próprio",
    "dele": "7c3a0c0b95",
@@ -219,11 +214,6 @@
    "motivo": "inofensiva: texto e vibração",
    "dele": "014ec9ce0c",
    "dela": "ca8af7d236"
-  },
-  "boot": {
-   "motivo": "armazenamento: ordem da migração de fotos",
-   "dele": "9b88e82620",
-   "dela": "1cf9dd4c70"
   },
   "guardarFotos": {
    "motivo": "constante: nome do cache",
@@ -615,20 +605,25 @@
    "dele": "ee6fbecdfc",
    "dela": "852f6d3f55"
   },
-  "renderHoje": {
-   "motivo": "plano: metas de comida, sessões de casa só no dele",
-   "dele": "05d50cac08",
-   "dela": "73be7855b0"
-  },
   "renderCorpo": {
    "motivo": "plano: cardio da semana dela; medidas e fotos têm telas próprias",
    "dele": "497f9af306",
    "dela": "04077305bf"
   },
-  "APP_VERSION": {
-   "motivo": "cada app tem a data da sua última publicação",
-   "dele": "9a8f4a9c26",
-   "dela": "b369ba9a4a"
+  "renderHoje": {
+   "motivo": "plano: metas de comida, sessões de casa só no dele",
+   "dele": "3f57731886",
+   "dela": "fbc2706f61"
+  },
+  "renderMais": {
+   "motivo": "plano: textos e cartões de cada app",
+   "dele": "62c27bf870",
+   "dela": "fb753873a8"
+  },
+  "boot": {
+   "motivo": "armazenamento: ordem da migração de fotos",
+   "dele": "15578241ca",
+   "dela": "ebf2343a0d"
   }
  },
  "so_dele": {

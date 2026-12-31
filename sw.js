@@ -5,7 +5,7 @@
 */
 /* Os dois apps moram na MESMA origem (lucasrobertoooo.github.io) e dividem a lista de caches. Com
    nomes iguais, atualizar um apagava o offline do outro: por isso o prefixo. */
-const SHELL = 'meutreino-shell-v73';
+const SHELL = 'meutreino-shell-v74';
 const PHOTOS = 'meutreino-fotos-v2';
 const ANTIGOS = ['treino-shell-v71'];   // só os deste app
 const MINHAS = /free-exercise-db\/|\/meu-treino\/img\//;   // endereços das fotos deste app

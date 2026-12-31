@@ -2,7 +2,22 @@
 
 PWA single-file de hipertrofia ABCD Push/Pull. App pessoal pro Lucas usar no iPhone na academia.
 
-**Última atualização:** 2026-12-30.01 (**Revisão do treino dele.** SHELL v73, só no app dele)
+**Última atualização:** 2026-12-30.02 (**Backup automático sem pedir exportação, nos dois apps.** SHELL v74)
+
+- **Ninguém pede mais para exportar:** saiu o `checkBackupReminder`. Na aba Hoje, `nuvemAlertaHtml()` só aparece se a pessoa precisa agir (nuvem desligada, recusada, ou 3+ dias sem conseguir enviar); em dia, `nuvemLinhaHtml()` mostra "Guardado há X" no fim. "Agora não" cala por 30 dias, só naquele aparelho.
+- **Ligar por código em celular com histórico:** Mais → Ligar a nuvem → "Colar o código" (`ligarPorCodigo`). Antes o código só era aceito com o app vazio. Testa antes de guardar e não troca ligação boa por ruim. Exportar fica como reserva em Mais.
+- **Por que código e não link:** no iPhone o app da Tela de Início pode não dividir os dados com o Safari, e link com senha ficaria no histórico.
+- **Teste:** `tools/tests/t_nuvem.js` (no repo do MeuTreino): avisos, código, volta inteira em aparelho limpo e separação dos dois apps.
+
+**Proposta, NADA criado (espera o ok do Lucas): resumo do treino dele para o Companheiro**
+
+- **Caminho:** `GET /resumo?app=meutreino`, com senha própria só de leitura (`TOKEN_RESUMO_MEUTREINO`, secret do Worker). Ela só abre essa rota: não lê `/backup`, não grava e recusa `app=treinoela`.
+- **Quem calcula:** o app, que conhece o programa. `_subir()` põe um campo `resumo` na cópia; o Worker devolve só esse campo da cópia mais nova.
+- **Formato:** `{"v":1,"em":"ISO","ultima":{"data":"AAAA-MM-DD","treino":"A","min":62},"sessoes":[{"data":"AAAA-MM-DD","treino":"A"}],"series7d":{"peito_sup":9.5}}`; `sessoes` cobre 28 dias; `series7d` usa a conta fracionada do `weeklyVolume`.
+- **Fora do resumo:** peso, medidas, fotos, sono, comida, notas e cargas.
+- **Falta:** o ok dele, a rota no Worker, o campo no app e a senha, que ele cria e guarda no Mac.
+
+**Antes:** 2026-12-30.01 (**Revisão do treino dele.** SHELL v73, só no app dele)
 
 - **O que mudou no `WK`, sem alongar o treino:** `a_1` de 6-10 para 8-12 (com halter, 28 → 30 é salto de 7%); C: inclinado 4→5, lateral 4→5, desenvolvimento 4→3, tríceps polia 3→2; D: remada 3→4, rosca direta 5→4.
 - **Por quê:** dados reais de 23/10 a 07/12 (22 treinos: A 8, C 6, B 5, D 3 = 3,3 por semana). Inclinado do A parado em 28 kg × 8 desde outubro; desenvolvimento caiu de 20 para 16 kg; braços já subindo com ~21 séries por semana. Por sessão, acima de ~11 séries fracionadas por músculo o ganho extra some (Remmert 2025, preprint).
